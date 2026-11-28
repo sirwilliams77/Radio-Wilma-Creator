@@ -1,0 +1,36 @@
+{
+  "name": "radio-wilma-creator",
+  "version": "0.3.0",
+  "description": "Radio Wilma Creator: kreator szkic\u00f3w Arduino dla Radio Wilma (ESP32-S3)",
+  "main": "main.js",
+  "author": "Sir Williams",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "start": "electron .",
+    "prepare-templates": "node prepare-templates.js",
+    "test": "node test-generator.js",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "pl.tkiedrowicz.radiowilmacreator",
+    "productName": "Radio Wilma Creator",
+    "files": [
+      "main.js",
+      "preload.js",
+      "generator.js",
+      "catalog.json",
+      "renderer/**",
+      "assets/**",
+      "templates/**",
+      "stubs/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/appicon.ico"
+    }
+  }
+}

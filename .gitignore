@@ -1,0 +1,11 @@
+node_modules/
+dist/
+templates/
+*.log
+diag*.js
+diagnoza*
+fix.js
+fix.txt
+napraw.bat
+secrets.h
+.DS_Store

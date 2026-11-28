@@ -1,0 +1,974 @@
+{
+  "boards": [
+    {
+      "id": "esp32s3_n16r8",
+      "supported": true,
+      "maxGpio": 48,
+      "reserved": [
+        19,
+        20,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37
+      ],
+      "strapping": [
+        0,
+        3,
+        45,
+        46
+      ],
+      "inputOnly": []
+    },
+    {
+      "id": "esp32s3_other",
+      "supported": false
+    },
+    {
+      "id": "esp32_classic",
+      "supported": true,
+      "maxGpio": 39,
+      "reserved": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "strapping": [
+        0,
+        2,
+        5,
+        12,
+        15
+      ],
+      "inputOnly": [
+        34,
+        35,
+        36,
+        39
+      ]
+    }
+  ],
+  "displays": [
+    {
+      "id": "ili9341",
+      "w": 320,
+      "h": 240,
+      "inch": "2,4\""
+    },
+    {
+      "id": "ili9488",
+      "w": 480,
+      "h": 320,
+      "inch": "3,5\""
+    },
+    {
+      "id": "st7796",
+      "w": 480,
+      "h": 320,
+      "inch": "3,5\""
+    }
+  ],
+  "audio": [
+    {
+      "id": "pcm5102a",
+      "kind": "i2s",
+      "supported": true
+    },
+    {
+      "id": "weact",
+      "kind": "i2s",
+      "supported": true
+    },
+    {
+      "id": "max98357",
+      "kind": "i2s",
+      "supported": false
+    },
+    {
+      "id": "si4703",
+      "kind": "tuner",
+      "supported": true
+    }
+  ],
+  "pinDefs": {
+    "TFT_SCK": {
+      "group": "tft",
+      "file": "main",
+      "def": 12,
+      "dir": "out",
+      "share": "sck"
+    },
+    "TFT_MOSI": {
+      "group": "tft",
+      "file": "main",
+      "def": 11,
+      "dir": "out",
+      "share": "mosi"
+    },
+    "TFT_DC": {
+      "group": "tft",
+      "file": "main",
+      "def": 9,
+      "dir": "out"
+    },
+    "TFT_CS": {
+      "group": "tft",
+      "file": "main",
+      "def": 10,
+      "dir": "out"
+    },
+    "TFT_RST": {
+      "group": "tft",
+      "file": "main",
+      "def": 14,
+      "dir": "out"
+    },
+    "BRIGHTNESS_PIN": {
+      "group": "tft",
+      "file": "main",
+      "def": 21,
+      "dir": "out"
+    },
+    "I2S_BCLK": {
+      "group": "audio",
+      "file": "main",
+      "def": 17,
+      "dir": "out"
+    },
+    "I2S_LRC": {
+      "group": "audio",
+      "file": "main",
+      "def": 15,
+      "dir": "out"
+    },
+    "I2S_DOUT": {
+      "group": "audio",
+      "file": "main",
+      "def": 16,
+      "dir": "out"
+    },
+    "ENC_BTNL": {
+      "group": "enc1",
+      "file": "main",
+      "def": 5,
+      "dir": "in"
+    },
+    "ENC_BTNR": {
+      "group": "enc1",
+      "file": "main",
+      "def": 4,
+      "dir": "in"
+    },
+    "ENC_BTNB": {
+      "group": "enc1",
+      "file": "main",
+      "def": 6,
+      "dir": "in"
+    },
+    "ENC2_BTNL": {
+      "group": "enc2",
+      "file": "main",
+      "def": 18,
+      "dir": "in"
+    },
+    "ENC2_BTNR": {
+      "group": "enc2",
+      "file": "main",
+      "def": 7,
+      "dir": "in"
+    },
+    "ENC2_BTNB": {
+      "group": "enc2",
+      "file": "main",
+      "def": 3,
+      "dir": "in"
+    },
+    "TP_SCK": {
+      "group": "touch",
+      "file": "touch",
+      "def": 12,
+      "dir": "out",
+      "share": "sck"
+    },
+    "TP_MOSI": {
+      "group": "touch",
+      "file": "touch",
+      "def": 11,
+      "dir": "out",
+      "share": "mosi"
+    },
+    "TP_MISO": {
+      "group": "touch",
+      "file": "touch",
+      "def": 13,
+      "dir": "in"
+    },
+    "TP_CS": {
+      "group": "touch",
+      "file": "touch",
+      "def": 8,
+      "dir": "out"
+    },
+    "MIC_SCK": {
+      "group": "mic",
+      "file": "voice",
+      "def": 1,
+      "dir": "out"
+    },
+    "MIC_WS": {
+      "group": "mic",
+      "file": "voice",
+      "def": 2,
+      "dir": "out"
+    },
+    "MIC_SD": {
+      "group": "mic",
+      "file": "voice",
+      "def": 13,
+      "dir": "in"
+    },
+    "PIN_SPI_SCK": {
+      "group": "tft",
+      "file": "config",
+      "def": 18,
+      "dir": "out"
+    },
+    "PIN_SPI_MISO": {
+      "group": "tft",
+      "file": "config",
+      "def": 19,
+      "dir": "in"
+    },
+    "PIN_SPI_MOSI": {
+      "group": "tft",
+      "file": "config",
+      "def": 23,
+      "dir": "out"
+    },
+    "PIN_TFT_CS": {
+      "group": "tft",
+      "file": "config",
+      "def": 5,
+      "dir": "out"
+    },
+    "PIN_TFT_DC": {
+      "group": "tft",
+      "file": "config",
+      "def": 27,
+      "dir": "out"
+    },
+    "PIN_TFT_RST": {
+      "group": "tft",
+      "file": "config",
+      "def": 26,
+      "dir": "out"
+    },
+    "PIN_TFT_BL": {
+      "group": "tft",
+      "file": "config",
+      "def": -1,
+      "dir": "out",
+      "optional": true
+    },
+    "PIN_TOUCH_CS": {
+      "group": "touch",
+      "file": "config",
+      "def": 33,
+      "dir": "out"
+    },
+    "PIN_I2C_SDA": {
+      "group": "tuner",
+      "file": "config",
+      "def": 21,
+      "dir": "io"
+    },
+    "PIN_I2C_SCL": {
+      "group": "tuner",
+      "file": "config",
+      "def": 22,
+      "dir": "out"
+    },
+    "PIN_SI_RST": {
+      "group": "tuner",
+      "file": "config",
+      "def": 32,
+      "dir": "out"
+    }
+  },
+  "templates": [
+    {
+      "id": "wilma40-touch",
+      "source": "ILI9488/Radio_Wilma_4_0_Touch",
+      "sketch": "Radio_Wilma_4_0_Touch",
+      "accent": "#FF3D8B",
+      "family": "wilma",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9488",
+        "touch": true,
+        "encoders": false,
+        "mic": false
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "TP_SCK",
+        "TP_MOSI",
+        "TP_MISO",
+        "TP_CS"
+      ],
+      "files": {
+        "main": "Radio_Wilma_4_0_Touch.ino",
+        "touch": "TouchInput.h"
+      },
+      "logo": {
+        "w": 480,
+        "h": 320
+      },
+      "line": "w40"
+    },
+    {
+      "id": "wilma40-retro",
+      "source": "ILI9488 Retro Black/Radio_Wilma",
+      "sketch": "Radio_Wilma",
+      "accent": "#FFB020",
+      "family": "wilma",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9488",
+        "touch": true,
+        "encoders": true,
+        "mic": false
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB",
+        "TP_SCK",
+        "TP_MOSI",
+        "TP_MISO",
+        "TP_CS"
+      ],
+      "files": {
+        "main": "Radio_Wilma.ino",
+        "touch": "TouchInput.h"
+      },
+      "logo": {
+        "w": 480,
+        "h": 320
+      },
+      "line": "retro"
+    },
+    {
+      "id": "wilma40-enkoder",
+      "source": "ILI9488/Radio_Wilma_4_0_Enkoder",
+      "sketch": "Radio_Wilma_4_0_Enkoder",
+      "accent": "#19D3F3",
+      "family": "wilma",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9488",
+        "touch": false,
+        "encoders": true,
+        "mic": false
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma_4_0_Enkoder.ino"
+      },
+      "logo": {
+        "w": 480,
+        "h": 320
+      },
+      "line": "w40"
+    },
+    {
+      "id": "wilma40-st7796",
+      "source": "ILI9488/Radio_Wilma_4_0_Enkoder",
+      "sketch": "Radio_Wilma_4_0_Enkoder",
+      "accent": "#7C5CFF",
+      "family": "wilma",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "st7796",
+        "touch": false,
+        "encoders": true,
+        "mic": false
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma_4_0_Enkoder.ino"
+      },
+      "logo": {
+        "w": 480,
+        "h": 320
+      },
+      "line": "w40",
+      "patches": [
+        {
+          "file": "Radio_Wilma_4_0_Enkoder.ino",
+          "find": "// ILI9488 (18-bit colour) as in the Radio Tomcio project.",
+          "replace": "// ST7796 3.5\" 480x320 (Radio Wilma Creator: the ST7796 configuration tested in the Retro version)."
+        },
+        {
+          "file": "Radio_Wilma_4_0_Enkoder.ino",
+          "find": "Arduino_GFX *display = new Arduino_ILI9488_18bit(displayBus, TFT_RST, 1);",
+          "replace": "Arduino_GFX *display = new Arduino_ST7796(displayBus, TFT_RST, 1);"
+        },
+        {
+          "file": "Radio_Wilma_4_0_Enkoder.ino",
+          "find": "  if (!display->begin(TFT_SPI_HZ)) {",
+          "replace": "  if (!display->begin()) {  // default SPI speed, as in the tested ST7796 sketch"
+        }
+      ]
+    },
+    {
+      "id": "wilma40-ili9341",
+      "source": "ILI9341T",
+      "sketch": "ILI9341T",
+      "accent": "#B6F23A",
+      "family": "wilma",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9341",
+        "touch": true,
+        "encoders": false,
+        "mic": false
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "TP_SCK",
+        "TP_MOSI",
+        "TP_MISO",
+        "TP_CS"
+      ],
+      "files": {
+        "main": "ILI9341T.ino",
+        "touch": "TouchInput.h"
+      },
+      "logo": {
+        "w": 320,
+        "h": 240
+      },
+      "line": "w40"
+    },
+    {
+      "id": "wilma40-ili9341-enc",
+      "source": "ILI9341T",
+      "sketch": "ILI9341T",
+      "accent": "#B6F23A",
+      "family": "wilma",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9341",
+        "touch": true,
+        "encoders": true,
+        "mic": false
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "TP_SCK",
+        "TP_MOSI",
+        "TP_MISO",
+        "TP_CS",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB"
+      ],
+      "files": {
+        "main": "ILI9341T.ino",
+        "touch": "TouchInput.h"
+      },
+      "logo": {
+        "w": 320,
+        "h": 240
+      },
+      "line": "w40",
+      "patches": [
+        {
+          "file": "ILI9341T.ino",
+          "find": "static void touchCalibrationFromLoop() {",
+          "replace": "// ---------------------------------------------------------------------------\n// Rotary encoders (added by Radio Wilma Creator; code taken from the Radio Wilma 4.0 Encoder sketch).\n// Touch keeps working: the encoders drive the same volume bar and station list as swipes and taps.\n// ---------------------------------------------------------------------------\n// Rotary encoders: S1, S2, KEY. Buttons are wired to GND (active low).\n#define ENC_BTNL 5\n#define ENC_BTNR 4\n#define ENC_BTNB 6\n#define ENC2_BTNL 18\n#define ENC2_BTNR 7\n#define ENC2_BTNB 3\n\nstruct EncoderState {\n  uint8_t pinA;\n  uint8_t pinB;\n  uint8_t pinButton;  // KEY pin: configured, not used (the encoders only turn)\n  volatile uint8_t state;  // decoder state (see ENC_TABLE)\n  volatile int8_t steps;   // detents counted by the interrupt, not yet used by the loop\n};\n\nstatic EncoderState volumeEncoder = { ENC_BTNL, ENC_BTNR, ENC_BTNB, 0, 0 };      // encoder 1: volume only\nstatic EncoderState stationEncoder = { ENC2_BTNL, ENC2_BTNR, ENC2_BTNB, 0, 0 };  // encoder 2: station only\n// Full-step decoder (state table after Ben Buxton): contact bounce and skipped states never\n// give a false step, and one detent of the KY-040 always gives exactly one step.\n#define ENC_START 0x0\n#define ENC_CW_FINAL 0x1\n#define ENC_CW_BEGIN 0x2\n#define ENC_CW_NEXT 0x3\n#define ENC_CCW_BEGIN 0x4\n#define ENC_CCW_FINAL 0x5\n#define ENC_CCW_NEXT 0x6\n#define ENC_DIR_CW 0x10\n#define ENC_DIR_CCW 0x20\nstatic const uint8_t ENC_TABLE[7][4] = {\n  { ENC_START, ENC_CW_BEGIN, ENC_CCW_BEGIN, ENC_START },\n  { ENC_CW_NEXT, ENC_START, ENC_CW_FINAL, ENC_START | ENC_DIR_CW },\n  { ENC_CW_NEXT, ENC_CW_BEGIN, ENC_START, ENC_START },\n  { ENC_CW_NEXT, ENC_CW_BEGIN, ENC_CW_FINAL, ENC_START },\n  { ENC_CCW_NEXT, ENC_START, ENC_CCW_BEGIN, ENC_START },\n  { ENC_CCW_NEXT, ENC_CCW_FINAL, ENC_START, ENC_START | ENC_DIR_CCW },\n  { ENC_CCW_NEXT, ENC_CCW_FINAL, ENC_CCW_BEGIN, ENC_START }\n};\n\n// Encoders\n// ---------------------------------------------------------------------------\n// Both pins of an encoder raise an interrupt on every edge, so a turn is never missed even while\n// the main loop is busy (audio, screen, web panel). The loop only collects the counted steps.\nvoid IRAM_ATTR encoderIsr(void *arg) {\n  EncoderState *encoder = (EncoderState *)arg;\n  const uint8_t pins = (uint8_t)((gpio_get_level((gpio_num_t)encoder->pinA) << 1) | gpio_get_level((gpio_num_t)encoder->pinB));\n  const uint8_t next = ENC_TABLE[encoder->state & 0x0F][pins];\n  encoder->state = next;\n  const uint8_t direction = next & 0x30;\n  if (direction == ENC_DIR_CW) encoder->steps = encoder->steps + 1;\n  else if (direction == ENC_DIR_CCW) encoder->steps = encoder->steps - 1;\n}\n\n// Returns the detents turned since the last call (positive / negative = direction).\nint8_t readEncoderStep(EncoderState &encoder) {\n  noInterrupts();\n  const int8_t steps = encoder.steps;\n  encoder.steps = 0;\n  interrupts();\n  return steps;\n}\n\n\n// Encoder 1 changes only the volume, encoder 2 only the station. The buttons have no function.\nvoid handleEncoders() {\n  const int8_t volumeTurn = readEncoderStep(volumeEncoder);\n  const int8_t stationTurn = readEncoderStep(stationEncoder);\n  if (updating) return;\n  if (volumeTurn != 0 || stationTurn != 0) {\n    const bool sleeping = uiScreensaverActive() || screenDimmed;\n    wakeScreen();          // any turn lights the screen and ends the screensaver\n    if (sleeping) return;  // the first turn only wakes the screen\n  }\n  if (volumeTurn != 0) touchSetVolume((int16_t)volumeLevel + volumeTurn);\n  for (int8_t i = 0; i < (stationTurn < 0 ? -stationTurn : stationTurn); i++) touchSelectStation(stationTurn < 0 ? -1 : 1);\n}\n\nvoid setupEncoders() {\n  pinMode(ENC_BTNL, INPUT_PULLUP);\n  pinMode(ENC_BTNR, INPUT_PULLUP);\n  pinMode(ENC_BTNB, INPUT_PULLUP);\n  pinMode(ENC2_BTNL, INPUT_PULLUP);\n  pinMode(ENC2_BTNR, INPUT_PULLUP);\n  pinMode(ENC2_BTNB, INPUT_PULLUP);\n  attachInterruptArg(ENC_BTNL, encoderIsr, &volumeEncoder, CHANGE);\n  attachInterruptArg(ENC_BTNR, encoderIsr, &volumeEncoder, CHANGE);\n  attachInterruptArg(ENC2_BTNL, encoderIsr, &stationEncoder, CHANGE);\n  attachInterruptArg(ENC2_BTNR, encoderIsr, &stationEncoder, CHANGE);\n}\n\nstatic void touchCalibrationFromLoop() {"
+        },
+        {
+          "file": "ILI9341T.ino",
+          "find": "  Audio::audio_info_callback = audioInfoCallback;",
+          "replace": "  setupEncoders();\n  Audio::audio_info_callback = audioInfoCallback;"
+        },
+        {
+          "file": "ILI9341T.ino",
+          "find": "  handleTouch();\n  updateBacklight();",
+          "replace": "  handleEncoders();\n  handleTouch();\n  updateBacklight();"
+        }
+      ]
+    },
+    {
+      "id": "wilma-st7796",
+      "source": "ST7796 Retro Black/Radio_Wilma",
+      "sketch": "Radio_Wilma",
+      "accent": "#7C5CFF",
+      "family": "wilma",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "st7796",
+        "touch": false,
+        "encoders": true,
+        "mic": false
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma.ino"
+      },
+      "logo": {
+        "w": 480,
+        "h": 320
+      },
+      "line": "retro",
+      "logoHeader": true,
+      "logoPatches": [
+        {
+          "file": "Radio_Wilma.ino",
+          "find": "#include \"RadioUi.h\"",
+          "replace": "#include \"RadioUi.h\"\n#include \"StartLogo.h\""
+        },
+        {
+          "file": "Radio_Wilma.ino",
+          "find": "  // Local time rules are known before NTP, so the UTC offset is right from the start.",
+          "replace": "  // Start logo (Radio Wilma Creator): shown for START_LOGO_MS before the main screen is built.\n  display->draw16bitRGBBitmap(0, 0, (uint16_t *)START_LOGO, START_LOGO_W, START_LOGO_H);\n  delay(START_LOGO_MS);\n  // Local time rules are known before NTP, so the UTC offset is right from the start."
+        }
+      ]
+    },
+    {
+      "id": "wilma-st7796-mic",
+      "source": "ST7796_mic/Radio_Wilma",
+      "sketch": "Radio_Wilma",
+      "accent": "#C084FC",
+      "family": "wilma",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "st7796",
+        "touch": false,
+        "encoders": true,
+        "mic": true
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB",
+        "MIC_SCK",
+        "MIC_WS",
+        "MIC_SD"
+      ],
+      "files": {
+        "main": "Radio_Wilma.ino",
+        "voice": "VoiceControl.h"
+      },
+      "logo": {
+        "w": 480,
+        "h": 320
+      },
+      "future": true,
+      "line": "retro",
+      "logoHeader": true,
+      "logoPatches": [
+        {
+          "file": "Radio_Wilma.ino",
+          "find": "#include \"RadioUi.h\"",
+          "replace": "#include \"RadioUi.h\"\n#include \"StartLogo.h\""
+        },
+        {
+          "file": "Radio_Wilma.ino",
+          "find": "  // Local time rules are known before NTP, so the UTC offset is right from the start.",
+          "replace": "  // Start logo (Radio Wilma Creator): shown for START_LOGO_MS before the main screen is built.\n  display->draw16bitRGBBitmap(0, 0, (uint16_t *)START_LOGO, START_LOGO_W, START_LOGO_H);\n  delay(START_LOGO_MS);\n  // Local time rules are known before NTP, so the UTC offset is right from the start."
+        }
+      ]
+    },
+    {
+      "id": "wilma-kids",
+      "source": "__zip__:Wilma_Kids_FM.zip/Radio_Wilma_Kids_FM_Touch",
+      "sketch": "Radio_Wilma_Kids_FM_Touch",
+      "accent": "#FF7A59",
+      "family": "kids",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9488",
+        "touch": true,
+        "encoders": false,
+        "mic": false
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "TP_SCK",
+        "TP_MOSI",
+        "TP_MISO",
+        "TP_CS"
+      ],
+      "files": {
+        "main": "Radio_Wilma_Kids_FM_Touch.ino",
+        "touch": "TouchInput.h"
+      },
+      "logo": {
+        "w": 480,
+        "h": 320
+      },
+      "line": "w40",
+      "logoHeader": true,
+      "logoPatches": [
+        {
+          "file": "Radio_Wilma_Kids_FM_Touch.ino",
+          "find": "  delay(START_LOGO_MS);  // ekran startowy z misiem",
+          "replace": "  // Start logo (Radio Wilma Creator) covers the bear start screen.\n  display->draw16bitRGBBitmap(0, 0, (uint16_t *)START_LOGO, START_LOGO_W, START_LOGO_H);\n  delay(START_LOGO_MS);"
+        }
+      ]
+    },
+    {
+      "id": "radiofm",
+      "source": "RadioFM",
+      "sketch": "RadioFM",
+      "accent": "#3DDC97",
+      "family": "fm",
+      "requires": {
+        "display": "ili9341",
+        "board": "esp32_classic",
+        "audioKind": "tuner",
+        "touch": true,
+        "encoders": false,
+        "mic": false
+      },
+      "pins": [
+        "PIN_SPI_SCK",
+        "PIN_SPI_MISO",
+        "PIN_SPI_MOSI",
+        "PIN_TFT_CS",
+        "PIN_TFT_DC",
+        "PIN_TFT_RST",
+        "PIN_TFT_BL",
+        "PIN_TOUCH_CS",
+        "PIN_I2C_SDA",
+        "PIN_I2C_SCL",
+        "PIN_SI_RST"
+      ],
+      "files": {
+        "main": "RadioFM.ino",
+        "config": "config.h"
+      },
+      "logo": {
+        "w": 240,
+        "h": 320
+      },
+      "line": "fm",
+      "logoHeader": true,
+      "logoPatches": [
+        {
+          "file": "RadioFM.ino",
+          "find": "#include <Adafruit_ILI9341.h>",
+          "replace": "#include <Adafruit_ILI9341.h>\n#include \"StartLogo.h\""
+        },
+        {
+          "file": "RadioFM.ino",
+          "find": "  tft.fillScreen(ILI9341_BLACK);\n\n  // Autotest TFT",
+          "replace": "  tft.fillScreen(ILI9341_BLACK);\n  // Start logo (Radio Wilma Creator)\n  tft.drawRGBBitmap(0, 0, (uint16_t *)START_LOGO, START_LOGO_W, START_LOGO_H);\n  delay(START_LOGO_MS);\n  tft.fillScreen(ILI9341_BLACK);\n\n  // Autotest TFT"
+        }
+      ]
+    },
+    {
+      "id": "wilma40-retro-notouch",
+      "source": "ILI9488 Retro Black/Radio_Wilma",
+      "sketch": "Radio_Wilma",
+      "accent": "#FFB020",
+      "family": "wilma",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9488",
+        "touch": false,
+        "encoders": true,
+        "mic": false
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma.ino"
+      },
+      "logo": {
+        "w": 480,
+        "h": 320
+      },
+      "line": "retro",
+      "overrides": {
+        "TouchInput.h": "stubs/TouchInput.notouch.h"
+      }
+    },
+    {
+      "id": "wilma-ili9341-retro",
+      "source": "ILI9488 Retro Black/Radio_Wilma",
+      "sketch": "Radio_Wilma",
+      "accent": "#FFB020",
+      "family": "wilma",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9341",
+        "touch": false,
+        "encoders": true,
+        "mic": false
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma.ino"
+      },
+      "logo": {
+        "w": 320,
+        "h": 240
+      },
+      "line": "retro",
+      "overrides": {
+        "TouchInput.h": "stubs/ili9341-retro/TouchInput.h",
+        "RadioUi.cpp": "stubs/ili9341-retro/RadioUi.cpp",
+        "UiFonts.h": "stubs/ili9341-retro/UiFonts.h",
+        "UiIcons.h": "stubs/ili9341-retro/UiIcons.h",
+        "StartLogo.h": "stubs/ili9341-retro/StartLogo.h"
+      },
+      "beta": true,
+      "logoRequired": true,
+      "patches": [
+        {
+          "file": "Radio_Wilma.ino",
+          "find": "// Radio Wilma 4.0 (ILI9488, touch + encoders)",
+          "replace": "// Radio Wilma 4.0 Retro (ILI9341 320x240, encoders, no touch)"
+        },
+        {
+          "file": "Radio_Wilma.ino",
+          "find": "+ ILI9488 480x320 (SPI) + XPT2046 touch (pins in TouchInput.h) + two rotary encoders.",
+          "replace": "+ ILI9341 2.4\"/2.8\" 320x240 (SPI) + two rotary encoders (no touch)."
+        },
+        {
+          "file": "Radio_Wilma.ino",
+          "find": "#define TFT_SPI_HZ 20000000",
+          "replace": "#define TFT_SPI_HZ 10000000  // ILI9341 datasheet limit; with short wires you can try 16000000 or 20000000\n// Colour inversion of the panel: if colours look negative (white background), switch to true.\n#define TFT_INVERT false"
+        },
+        {
+          "file": "Radio_Wilma.ino",
+          "find": "Arduino_GFX *display = new Arduino_ILI9488_18bit(displayBus, TFT_RST, 1);",
+          "replace": "Arduino_GFX *display = new Arduino_ILI9341(displayBus, TFT_RST, 1);"
+        },
+        {
+          "file": "Radio_Wilma.ino",
+          "find": "  if (!display->begin(TFT_SPI_HZ)) {\n    Serial.println(\"Display initialization failed\");\n    while (true) delay(1000);\n  }\n  {  // the saved orientation",
+          "replace": "  if (!display->begin(TFT_SPI_HZ)) {\n    Serial.println(\"Display initialization failed\");\n    while (true) delay(1000);\n  }\n  // After a software reset of the ESP32 (e.g. uploading from the IDE) the ILI9341 can keep its old state\n  // when the RESET line does not clear it: software reset and init again.\n  displayBus->sendCommand(0x01);  // SWRESET\n  delay(150);\n  if (!display->begin(TFT_SPI_HZ)) {\n    Serial.println(\"Display initialization failed (2)\");\n    while (true) delay(1000);\n  }\n  {  // the saved orientation"
+        },
+        {
+          "file": "Radio_Wilma.ino",
+          "find": "  display->setRotation(screenFlipped ? 3 : 1);\n  touchSetFlipped(screenFlipped);\n  // Start logo",
+          "replace": "  display->setRotation(screenFlipped ? 3 : 1);\n  display->invertDisplay(TFT_INVERT);\n  touchSetFlipped(screenFlipped);\n  // Start logo"
+        },
+        {
+          "file": "WebPanel.cpp",
+          "find": "aspect-ratio:3/2;min-width:160px;min-height:107px;",
+          "replace": "aspect-ratio:4/3;min-width:160px;min-height:120px;"
+        },
+        {
+          "file": "WebPanel.cpp",
+          "find": "<option value=\"1\">480&times;320</option><option value=\"2\">240&times;160</option>",
+          "replace": "<option value=\"1\">320&times;240</option><option value=\"2\">160&times;120</option>"
+        },
+        {
+          "file": "WebPanel.cpp",
+          "find": "<canvas id=\"c\" width=\"480\" height=\"320\"></canvas>",
+          "replace": "<canvas id=\"c\" width=\"320\" height=\"240\"></canvas>"
+        },
+        {
+          "file": "WebPanel.cpp",
+          "find": "c.style.width=480*z+'px';c.style.height=320*z+'px';win.style.width=Math.min(480*z+2,innerWidth-32)+'px';win.style.height=(320*z+2)+'px';",
+          "replace": "c.style.width=320*z+'px';c.style.height=240*z+'px';win.style.width=Math.min(320*z+2,innerWidth-32)+'px';win.style.height=(240*z+2)+'px';"
+        },
+        {
+          "file": "WebPanel.cpp",
+          "find": "c.height=w*2/3;",
+          "replace": "c.height=w*3/4;"
+        },
+        {
+          "file": "WebPanel.cpp",
+          "find": "static const int16_t W = 480, H = 320;",
+          "replace": "static const int16_t W = 320, H = 240;"
+        },
+        {
+          "file": "RadioUi.h",
+          "find": "(ST7796, 480x320)",
+          "replace": "(ILI9341, 320x240)"
+        },
+        {
+          "file": "RadioUi.h",
+          "find": "Copy of the whole screen (480x320 RGB565",
+          "replace": "Copy of the whole screen (320x240 RGB565"
+        },
+        {
+          "file": "RadioUi.h",
+          "find": "// 320 entries: frame version",
+          "replace": "// 240 entries: frame version"
+        }
+      ]
+    }
+  ],
+  "links": {
+    "android": "https://tkiedrowicz.pl/projects/wilma-android.html",
+    "site": "https://tkiedrowicz.pl"
+  }
+}
