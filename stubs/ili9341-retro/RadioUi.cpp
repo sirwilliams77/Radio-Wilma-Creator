@@ -988,6 +988,8 @@ static const ListLogoSlot *listLogoSlot(uint16_t index) {
 }
 static uint8_t overlayVolume = 0, overlayVolumeMax = 21;
 static bool overlayMuted = false;
+static int8_t overlayTone[3] = {0, 0, 0};  // dB: low, mid, high
+static uint8_t overlayRow = 0;             // highlighted row of the volume screen
 
 static const int16_t LIST_ROWS = 5;  // rows that fit between the header and the hint
 static const int16_t LIST_TOP = 38, LIST_ROW_H = 33;
@@ -1100,52 +1102,50 @@ static void drawStationList() {
 }
 
 // Geometry of the volume bars (shared by drawing and touch).
-static void volumeGeometry(int16_t &left, int16_t &barW, int16_t &gap, int16_t &totalW) {
-  const int16_t steps = overlayVolumeMax ? overlayVolumeMax : 1;
-  gap = 4;
-  barW = (262 - (steps - 1) * gap) / steps;
-  if (barW < 4) {
-    gap = 2;
-    barW = (262 - (steps - 1) * gap) / steps;
-    if (barW < 1) barW = 1;
+static const int8_t TONE_MIN = -12, TONE_MAX = 6;  // same range as the web panel
+static const int16_t VOL_ROW_TOP = 35, VOL_ROW_STEP = 43, VOL_ROW_H = 38;
+static const int16_t VOL_BAR_X0 = 96, VOL_BAR_X1 = 262;
+
+// One row of the volume screen: label, bar and value. Tones are drawn from the zero mark.
+static void drawVolumeRow(uint8_t row, int16_t y) {
+  static const char *const NAMES[4] = {"Głośność", "Dół", "Środek", "Góra"};
+  const bool selected = overlayRow == row;
+  const int16_t H = VOL_ROW_H, middle = y + H / 2;
+  if (y > surfY + surfH || y + H < surfY) return;  // not in this strip
+  if (selected) {
+    surfRoundRect(10, y, 309, y + H - 1, 6, true, mix565(COL_BG, C[UI_C_ACCENT], 70), true, C[UI_C_ACCENT]);
   }
-  totalW = steps * barW + (steps - 1) * gap;
-  left = (SCREEN_W - totalW) / 2;
+  drawText(FONT_TOP, NAMES[row], 18, middle + FONT_TOP.capHeight / 2, selected ? C[UI_C_ARTIST] : C[UI_C_CITY]);
+  const int16_t x0 = VOL_BAR_X0, x1 = VOL_BAR_X1, barH = 8, top = middle - barH / 2;
+  const uint16_t on = (row == 0 && overlayMuted) ? C[UI_C_DESC] : C[UI_C_ACCENT];
+  surfRoundRect(x0, top, x1, top + barH - 1, 3, true, C[UI_C_DIVIDER], false, 0);
+  char value[8];
+  if (row == 0) {
+    const int16_t steps = overlayVolumeMax ? overlayVolumeMax : 1;
+    const int16_t w = (int16_t)((int32_t)(x1 - x0 + 1) * overlayVolume / steps);
+    if (w > 0) surfRoundRect(x0, top, x0 + w - 1, top + barH - 1, 3, true, on, false, 0);
+    snprintf(value, sizeof(value), "%u", (unsigned)overlayVolume);
+  } else {
+    const int8_t t = overlayTone[row - 1];
+    const int16_t span = TONE_MAX - TONE_MIN, width = x1 - x0 + 1;
+    const int16_t zeroX = x0 + (int16_t)((int32_t)width * (0 - TONE_MIN) / span);
+    const int16_t valX = x0 + (int16_t)((int32_t)width * (t - TONE_MIN) / span);
+    if (valX > zeroX) surfRoundRect(zeroX, top, valX - 1, top + barH - 1, 2, true, on, false, 0);
+    else if (valX < zeroX) surfRoundRect(valX, top, zeroX - 1, top + barH - 1, 2, true, on, false, 0);
+    surfRoundRect(zeroX - 1, top - 3, zeroX, top + barH + 3 - 1, 0, true, C[UI_C_DESC], false, 0);  // zero mark
+    snprintf(value, sizeof(value), t > 0 ? "+%d" : "%d", (int)t);
+  }
+  drawText(FONT_TOP, value, 300 - textWidth(FONT_TOP, value), middle + FONT_TOP.capHeight / 2,
+           selected ? C[UI_C_ARTIST] : C[UI_C_DESC]);
 }
 
 static void drawVolumeScreen() {
-  drawCentered(FONT_TOP, "Głośność", 20, C[UI_C_ACCENT]);
+  drawCentered(FONT_TOP, "Głośność i barwa", 20, C[UI_C_ACCENT]);
+  if (overlayMuted) drawText(FONT_TOP, "WYCISZONE", 12, 20, COL_RED);
   surfRoundRect(PANEL_X0, PANEL_Y0, PANEL_X1, PANEL_Y1, FRAME_RADIUS, false, 0, true, C[UI_C_FRAME]);
-  char number[6];
-  snprintf(number, sizeof(number), "%u", (unsigned)overlayVolume);
-  drawCentered(FONT_CLOCK, number, 106, overlayMuted ? C[UI_C_DESC] : C[UI_C_CLOCK]);
-  if (overlayMuted) drawCentered(FONT_TOP, "WYCISZONE", 128, COL_RED);
-
-  // Scale: one bar per volume step, growing to the right.
-  const int16_t steps = overlayVolumeMax ? overlayVolumeMax : 1;
-  int16_t left, barW, gap, totalW;
-  volumeGeometry(left, barW, gap, totalW);
-  const int16_t bottom = 189;
-  // Touch buttons: minus on the left, plus on the right of the big number.
-  const uint16_t btnFill = mix565(COL_BG, C[UI_C_ACCENT], 70);
-  surfRoundRect(16, 64, 64, 108, 9, true, btnFill, true, C[UI_C_ACCENT]);
-  surfFillRect(30, 84, 20, 3, C[UI_C_ACCENT]);
-  surfRoundRect(256, 64, 304, 108, 9, true, btnFill, true, C[UI_C_ACCENT]);
-  surfFillRect(270, 84, 20, 3, C[UI_C_ACCENT]);
-  surfFillRect(278, 76, 3, 20, C[UI_C_ACCENT]);
+  for (uint8_t row = 0; row < 4; ++row) drawVolumeRow(row, VOL_ROW_TOP + row * VOL_ROW_STEP);
   drawCloseButton(C[UI_C_ACCENT]);
-  const uint16_t on = overlayMuted ? C[UI_C_DESC] : C[UI_C_ACCENT];
-  for (int16_t i = 0; i < steps; ++i) {
-    const int16_t h = 8 + (steps > 1 ? 45 * i / (steps - 1) : 45);
-    const int16_t x = left + i * (barW + gap);
-    surfRoundRect(x, bottom - h + 1, x + barW - 1, bottom, barW >= 8 ? 2 : 0, true,
-                  i < overlayVolume ? on : C[UI_C_DIVIDER], false, 0);
-  }
-  char maxText[6];
-  snprintf(maxText, sizeof(maxText), "%u", (unsigned)overlayVolumeMax);
-  drawText(FONT_SMALL, "0", left, 204, C[UI_C_DESC]);
-  drawText(FONT_SMALL, maxText, left + totalW - textWidth(FONT_SMALL, maxText), 204, C[UI_C_DESC]);
-  drawCentered(FONT_SMALL, "Obracaj pokrętłem, aby zmienić głośność", 229, C[UI_C_DESC]);
+  drawCentered(FONT_SMALL, "Klik: następna pozycja   Przytrzymaj: płasko", 229, C[UI_C_DESC]);
 }
 
 // Wi-Fi setup screen: shown while the setup access point is the only way to reach the radio.
@@ -1734,6 +1734,22 @@ void uiShowStationList(uint16_t count, uint16_t selected, UiStationName nameAt) 
   openOverlay(OVERLAY_STATIONS);
 }
 
+void uiSetTone(int8_t low, int8_t mid, int8_t high) {
+  if (low != overlayTone[0] || mid != overlayTone[1] || high != overlayTone[2]) {
+    overlayTone[0] = low;
+    overlayTone[1] = mid;
+    overlayTone[2] = high;
+    if (overlayMode == OVERLAY_VOLUME) overlayDirty = true;
+  }
+}
+
+void uiSetVolumeRow(uint8_t row) {
+  overlayRow = row > 3 ? 0 : row;
+  if (overlayMode == OVERLAY_VOLUME) overlayDirty = true;
+}
+
+bool uiVolumeScreenActive() { return overlayMode == OVERLAY_VOLUME; }
+
 void uiShowVolume(uint8_t volume, uint8_t maxVolume, bool muted) {
   overlayVolume = volume > maxVolume ? maxVolume : volume;
   overlayVolumeMax = maxVolume;
@@ -1855,19 +1871,22 @@ int16_t uiListHit(int16_t x, int16_t y) {
   return index < (int16_t)listCount ? index : UI_HIT_NONE;
 }
 
-int16_t uiVolumeHit(int16_t x, int16_t y) {
+int16_t uiVolumeHit(int16_t x, int16_t y, uint8_t *row) {
+  if (row) *row = 255;
   if (inCloseButton(x, y)) return UI_HIT_CLOSE;
-  if (y >= 60 && y <= 112) {
-    if (x >= 10 && x <= 70) return UI_HIT_MINUS;
-    if (x >= 250 && x <= 310) return UI_HIT_PLUS;
-  }
-  if (y >= 132 && y <= 208) {
-    int16_t left, barW, gap, totalW;
-    volumeGeometry(left, barW, gap, totalW);
-    if (x < left) return 0;
-    int16_t value = (x - left + gap / 2) / (barW + gap) + 1;
-    if (value > overlayVolumeMax) value = overlayVolumeMax;
-    return value;
+  for (uint8_t r = 0; r < 4; ++r) {
+    const int16_t top = VOL_ROW_TOP + r * VOL_ROW_STEP;
+    if (y < top - 2 || y >= top + VOL_ROW_H + 2) continue;
+    if (row) *row = r;
+    if (x < VOL_BAR_X0 - 12 || x > VOL_BAR_X1 + 12) return UI_HIT_NONE;
+    const int32_t width = VOL_BAR_X1 - VOL_BAR_X0 + 1;
+    const int32_t span = r == 0 ? (overlayVolumeMax ? overlayVolumeMax : 1) : (TONE_MAX - TONE_MIN);
+    int32_t dx = x - VOL_BAR_X0;
+    if (dx < 0) dx = 0;
+    if (dx > width) dx = width;
+    int32_t value = (dx * span + width / 2) / width;
+    if (value > span) value = span;
+    return (int16_t)value;
   }
   return UI_HIT_NONE;
 }
