@@ -46,7 +46,7 @@ function nearest(cfg, n = 3) {
 
 function defaultPins(tpl) {
   const p = {};
-  for (const id of tpl.pins) p[id] = catalog.pinDefs[id].def;
+  for (const id of tpl.pins) p[id] = (tpl.pinDefaults && tpl.pinDefaults[id] !== undefined) ? tpl.pinDefaults[id] : catalog.pinDefs[id].def;
   return p;
 }
 
@@ -135,6 +135,7 @@ function libsFor(tpl, cfg) {
   return l;
 }
 function arduinoSettings(tpl) {
+  if (tpl.settings) return tpl.settings;
   if (tpl.requires.board === 'esp32_classic') return [['Board', 'ESP32 Dev Module'], ['Flash', '4MB (default)'], ['Upload speed', '921600']];
   return [['Board', 'ESP32S3 Dev Module'], ['Flash Size', '16MB'], ['Flash Mode', 'QIO 80MHz'], ['PSRAM', 'OPI PSRAM'], ['Partition Scheme', '16M Flash (3MB APP/9.9MB FATFS)']];
 }
@@ -142,7 +143,7 @@ function arduinoSettings(tpl) {
 // README.md generated for every sketch: facts come from the configuration, the author's own sections
 // (controls, web panel, screensaver, power, licences) are taken from the template README; old
 // "start logo", change-log, file-list and wiring sections are dropped because they no longer apply.
-const KEEP_SECTION = /^(Sterowanie|Wygaszacz|Panel WWW|Wyszukiwanie stacji|Podgl[aą]d ekranu|Orientacja i dotyk|Zasilanie|Licencj|Bezpiecze[nń]stwo po[lł][aą]cze[nń])/i;
+const KEEP_SECTION = /^(Sterowanie|Wi-Fi i panel|Uwagi|Wygaszacz|Panel WWW|Wyszukiwanie stacji|Podgl[aą]d ekranu|Orientacja i dotyk|Zasilanie|Licencj|Bezpiecze[nń]stwo po[lł][aą]cze[nń])/i;
 function keptSections(srcDir, tpl) {
   const fp = path.join(srcDir, 'README.md');
   if (!fs.existsSync(fp)) return [];
@@ -166,15 +167,15 @@ function keptSections(srcDir, tpl) {
   });
 }
 
-function readmeKind(tpl) { return tpl.id === 'radiofm' ? 'fm' : tpl.id === 'wilma-kids' ? 'kids' : tpl.line === 'retro' ? 'retro' : 'w40'; }
+function readmeKind(tpl) { return tpl.id === 'radiofm' ? 'fm' : tpl.id === 'wilma-kids' ? 'kids' : tpl.line === 'retro' ? 'retro' : tpl.line === 'round' ? 'round' : 'w40'; }
 
 function readmeMd(cfg, tpl, srcDir, logo, appVersion) {
   const pl = cfg.lang !== 'en', kind = readmeKind(tpl);
   const disp = (catalog.displays || []).find(d => d.id === cfg.display) || {};
-  const ctl = [cfg.touch && (pl ? 'dotyk XPT2046' : 'XPT2046 touch'), cfg.encoders && (pl ? '2 enkodery' : '2 encoders'), cfg.mic && (pl ? 'mikrofon' : 'microphone')].filter(Boolean).join(' + ') || (pl ? 'brak' : 'none');
+  const ctl = [cfg.touch && (pl ? 'dotyk XPT2046' : 'XPT2046 touch'), cfg.encoders && (tpl.encoderCount === 1 ? (pl ? '1 enkoder' : '1 encoder') : (pl ? '2 enkodery' : '2 encoders')), cfg.mic && (pl ? 'mikrofon' : 'microphone')].filter(Boolean).join(' + ') || (pl ? 'brak' : 'none');
   const T = (a, b) => (pl ? a : b);
   const beta = tpl.beta ? T('\n> **Wersja beta.** Układ ekranu 320×240 jest nowy i nie był jeszcze sprawdzony na sprzęcie. Jeśli coś wygląda źle, zgłoś to.\n', '\n> **Beta.** The 320x240 screen layout is new and has not been tested on hardware yet. Please report anything that looks wrong.\n') : '';
-  const rows = tpl.pins.map(id => `| ${id} | ${cfg.pins[id]} |`).join('\n');
+  const rows = tpl.pins.map(id => `| ${(tpl.defineNames && tpl.defineNames[id]) || id} | ${cfg.pins[id]} |`).join('\n');
   const st = arduinoSettings(tpl).map(([a, b]) => `- ${a}: **${b}**`).join('\n');
   const lb = libsFor(tpl, cfg).map(x => `- ${x}`).join('\n');
   const title = T('Radio Wilma: ', 'Radio Wilma: ') + `${(disp.id || cfg.display || '').toUpperCase()} ${disp.w || ''}×${disp.h || ''}`;
@@ -185,7 +186,8 @@ function readmeMd(cfg, tpl, srcDir, logo, appVersion) {
   const logoTxt = logo ? T(`Przy uruchomieniu przez 3 s pokazuje się logo wgrane w Kreatorze (${logo.w}×${logo.h} pikseli). Obraz jest w pliku \`StartLogo.cpp\`, a czas wyświetlania to stała \`START_LOGO_MS\` w \`StartLogo.h\`. Żeby zmienić logo, wygeneruj szkic jeszcze raz w Kreatorze z innym obrazem.`, `At start-up the logo you chose in the Creator (${logo.w}×${logo.h} pixels) is shown for 3 s. The image is in \`StartLogo.cpp\`; the display time is \`START_LOGO_MS\` in \`StartLogo.h\`. To change it, generate the sketch again in the Creator with another image.`) : T('Ten szkic nie ma ekranu startowego z logo.', 'This sketch has no start-up logo screen.');
   m += `## ${T('Ekran startowy', 'Start screen')}\n\n${logoTxt}${kind === 'kids' && logo ? T(' Logo zastępuje misia, który w oryginalnym szkicu Kids pojawia się przy starcie.', ' The logo replaces the bear that the original Kids sketch shows at start-up.') : ''}\n\n`;
   if (kind === 'w40') m += `## ${T('Zegar i pogoda', 'Clock and weather')}\n\n${T('Ekran główny pokazuje zegar, datę, temperaturę i miejscowość oraz animowaną ikonę pogody. Dane pochodzą z [Open-Meteo](https://open-meteo.com/) (bezpłatne, bez klucza). Miejscowość i animację ustawisz w panelu WWW: Ustawienia → Pogoda. Czas jest ustawiany z internetu (NTP), strefa czasowa jest zapisana w szkicu (stała `TIME_ZONE`).', 'The main screen shows the clock, the date, the temperature and place, and an animated weather icon. The data comes from [Open-Meteo](https://open-meteo.com/) (free, no key). Set the place and the animation in the web panel: Settings → Weather. The time comes from the internet (NTP); the time zone is the `TIME_ZONE` constant in the sketch.')}\n\n`;
-  if (kind === 'retro') m += `## ${T('Zegar i pogoda', 'Clock and weather')}\n\n${T('Ekran główny w wersji Retro to obrotowa skala FM. Nie pokazuje zegara ani pogody. Panel WWW nadal ma ustawienie miejscowości (Open-Meteo), ale na ekranie radia pogoda nie jest widoczna.', 'In the Retro version the main screen is a rotating FM dial. It does not show the clock or the weather. The web panel still has a place setting (Open-Meteo), but the weather is not visible on the radio screen.')}\n\n`;
+  if (kind === 'retro') m += `## ${T('Zegar i pogoda', 'Clock and weather')}\n\n${T('Ekran główny w wersji Retro to obrotowa skala FM. Nie pokazuje zegara ani pogody, a panel WWW nie ma ustawień pogody.', 'In the Retro version the main screen is a rotating FM dial. It does not show the clock or the weather, and the web panel has no weather settings.')}\n\n`;
+  if (kind === 'round') m += `## ${T('Zegar i stacja', 'Clock and station')}\n\n${T('Okrągły ekran pokazuje godzinę, datę, nazwę stacji i tytuł utworu; wokół ekranu biegnie pierścień głośności. Nie ma pogody ani wyszukiwarki stacji (potrzebowałyby pamięci PSRAM, której ten ESP32 nie ma). Czas jest ustawiany z internetu (NTP).', 'The round screen shows the time, the date, the station name and the track title, with a volume ring around the edge. There is no weather and no station search (they would need PSRAM, which this ESP32 does not have). The time comes from the internet (NTP).')}\n\n`;
   if (tpl.id === 'wilma40-ili9341-enc') m += `## ${T('Sterowanie enkoderami', 'Encoders')}\n\n${T('Dotyk działa jak w wersji dotykowej, a enkodery dochodzą obok niego: enkoder 1 zmienia głośność (pasek na ekranie), enkoder 2 wybiera stację (lista stacji, po chwili spoczynku gałki radio się łączy). Pierwszy obrót po wygaszeniu ekranu tylko go budzi. Przyciski KEY nie mają funkcji. Dla pewnego działania wlutuj po jednym kondensatorze ceramicznym 100 nF między piny CLK i DT każdego enkodera a GND, blisko enkodera.', 'Touch works as in the touch version and the encoders work next to it: encoder 1 sets the volume (bar on the screen), encoder 2 picks the station (station list; the radio connects after the knob rests for a moment). The first turn after the screen has gone dark only wakes it. The KEY buttons have no function. For reliable operation solder a 100 nF ceramic capacitor between the CLK and DT pins of each encoder and GND, close to the encoder.')}\n\n`;
   if (!pl) m += `> The sections below are the author's original description (in Polish).\n\n`;
   if (kind === 'fm') m += `## ${T('Autorstwo', 'Authorship')}\n\n${T('Projekt RADIO FM (radio z tunerem Si4703 i RDS na klasycznym ESP32) został zlecony, przetestowany na sprzęcie i jest wydawany przez Sir Williamsa. Kod szkicu powstał w przeważającej części z udziałem asystenta AI (Claude, Anthropic), który go napisał na podstawie założeń autora.', 'The RADIO FM project (a radio with an Si4703 tuner and RDS on a classic ESP32) was commissioned, tested on hardware and is released by Sir Williams. The sketch code was written mostly by an AI assistant (Claude, Anthropic) from the author\'s requirements.')}\n\n`;
@@ -248,9 +250,10 @@ function generate(cfg, templatesRoot, outRoot, logo) {
   for (const id of tpl.pins) {
     const def = catalog.pinDefs[id];
     const doc = load(def.file);
-    const r = setDefine(doc.text, id, Number((cfg.pins || {})[id]));
+    const defName = (tpl.defineNames && tpl.defineNames[id]) || id;  // the sketch may use another #define name than the catalog id
+    const r = setDefine(doc.text, defName, Number((cfg.pins || {})[id]));
     doc.text = r.text; doc.dirty = doc.dirty || r.found;
-    log.push({ file: doc.f, name: id, value: Number(cfg.pins[id]), found: r.found });
+    log.push({ file: doc.f, name: defName, value: Number(cfg.pins[id]), found: r.found });
   }
   for (const k of Object.keys(cache)) if (cache[k].dirty) fs.writeFileSync(cache[k].fp, cache[k].text);
 

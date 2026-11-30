@@ -11,6 +11,7 @@ const SIG = {
   PIN_SPI_SCK: 'SCK', PIN_SPI_MISO: 'MISO', PIN_SPI_MOSI: 'MOSI', PIN_TFT_CS: 'CS', PIN_TFT_DC: 'DC', PIN_TFT_RST: 'RST', PIN_TFT_BL: 'BL',
   PIN_TOUCH_CS: 'T_CS', PIN_I2C_SDA: 'SDA', PIN_I2C_SCL: 'SCL', PIN_SI_RST: 'RST'
 };
+const sigOf = id => { const tp = (typeof ST !== 'undefined' && ST.V && ST.V.template) ? ST.V.template : null; return (tp && tp.sigOverride && tp.sigOverride[id]) || SIG[id]; };
 const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0E0B1A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
 
 const ST = {
@@ -30,7 +31,7 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { 
 
 function pinLabel(id) {
   if (!id || !ST.cat.pinDefs[id]) return String(id || '');
-  return `${t('pg.' + ST.cat.pinDefs[id].group)}: ${t('sig.' + SIG[id])}`;
+  return `${t('pg.' + ST.cat.pinDefs[id].group)}: ${t('sig.' + sigOf(id))}`;
 }
 function msg(m) {
   return t('m.' + m.id, { ...m, pin: pinLabel(m.pin), a: pinLabel(m.a), b: pinLabel(m.b), message: m.message || '' });
@@ -40,7 +41,7 @@ function msg(m) {
 function cfg() {
   return { ...ST.parts, line: ST.line, templateId: ST.templateId, pins: ST.pins, wifiSsid: ST.ssid.trim(), wifiPass: ST.wpass, lang: ST.lang };
 }
-function defaultPins(tpl) { const p = {}; for (const id of tpl.pins) p[id] = ST.cat.pinDefs[id].def; return p; }
+function defaultPins(tpl) { const p = {}; for (const id of tpl.pins) p[id] = (tpl.pinDefaults && tpl.pinDefaults[id] !== undefined) ? tpl.pinDefaults[id] : ST.cat.pinDefs[id].def; return p; }
 
 async function refresh() {
   let V = await window.rwc.validate({ ...cfg(), pins: {} });
@@ -71,7 +72,7 @@ function setPart(kind, id) {
   const P = ST.parts, audioKind = a => (ST.cat.audio.find(x => x.id === a) || {}).kind;
   if (kind === 'display') P.display = id;
   if (kind === 'board') { P.board = id; if (id === 'esp32_classic' && audioKind(P.audio) === 'i2s') P.audio = 'si4703'; if (id !== 'esp32_classic' && audioKind(P.audio) === 'tuner') P.audio = 'pcm5102a'; }
-  if (kind === 'audio') { P.audio = id; if (audioKind(id) === 'tuner') P.board = 'esp32_classic'; else if (P.board === 'esp32_classic') P.board = 'esp32s3_n16r8'; }
+  if (kind === 'audio') { P.audio = id; if (audioKind(id) === 'tuner') P.board = 'esp32_classic'; else if (P.board === 'esp32_classic' && ST.line !== 'round') P.board = 'esp32s3_n16r8'; }
   if (kind === 'ctl') P[id] = !P[id];
   if (ST.line === 'retro') { P.encoders = true; if (P.display !== 'ili9488') P.touch = false; }
   ST.templateId = null; ST.result = null;
@@ -159,6 +160,7 @@ function mini(c, txt) {
 const LINES = [
   { id: 'w40', accent: '#19D3F3', img: 'wilma40-touch' },
   { id: 'retro', accent: '#FFB020', img: 'wilma40-retro' },
+  { id: 'round', accent: '#19D3F3', img: 'wilma-gc9a01' },
   { id: 'fm', accent: '#B6F23A', img: 'radiofm' },
   { id: 'android', accent: '#8AB4FF', img: 'android' }
 ];
@@ -178,7 +180,7 @@ function tile(act, arg, sel, off, name, note, color, lock, artHtml) {
   return `<button class="tile ${sel ? 'sel' : ''} ${off ? 'off' : ''} ${lock ? 'lock' : ''}" ${off || lock ? 'disabled' : `data-act="${act}" data-arg="${arg}"`} aria-pressed="${sel ? 'true' : 'false'}">${sel ? `<span class="ck">${CHECK}</span>` : ''}<span class="art" style="background:${artHtml ? '#1B1633' : color}">${artHtml || ''}</span><b>${name}</b><small>${note}</small></button>`;
 }
 function ctlSummary() {
-  const l = []; if (ST.parts.touch) l.push(t('sum.touch')); if (ST.parts.encoders) l.push(t('sum.encoders')); if (ST.parts.mic) l.push(t('sum.mic'));
+  const l = []; if (ST.parts.touch) l.push(t('sum.touch')); if (ST.parts.encoders) l.push(t(ST.line === 'round' ? 'sum.encoder1' : 'sum.encoders')); if (ST.parts.mic) l.push(t('sum.mic'));
   return l.length ? l.join(' + ') : t('sum.none');
 }
 
@@ -192,7 +194,7 @@ function viewParts() {
   const brd = C.boards.filter(b => bv.has(b.id)).map(b => tile('part', 'board:' + b.id, P.board === b.id, false, t('board.' + b.id), t('board.' + b.id + '.n'), '#FFB020', bv.size === 1, b.id === 'esp32s3_n16r8' ? boardMini() : '')).join('');
   const aud = C.audio.filter(x => x.supported && kv.has(x.kind) && (x.kind === 'tuner' || true)).map(x => tile('part', 'audio:' + x.id, P.audio === x.id, false, t('audio.' + x.id), t('audio.' + x.id + '.n'), '#19D3F3', C.audio.filter(y => y.supported && kv.has(y.kind)).length === 1)).join('');
   const ctlDefs = [['touch', tv], ['encoders', ev]].filter(([, set]) => set.has(true));
-  const ctl = ctlDefs.map(([c, set]) => tile('part', 'ctl:' + c, !!P[c], false, t('ctl.' + c), t('ctl.' + c + '.n'), '#FF7A59', set.size === 1)).join('');
+  const ctl = ctlDefs.map(([c, set]) => tile('part', 'ctl:' + c, !!P[c], false, t('ctl.' + (c === 'encoders' && ST.line === 'round' ? 'encoder1' : c)), t('ctl.' + (c === 'encoders' && ST.line === 'round' ? 'encoder1' : c) + '.n'), '#FF7A59', set.size === 1)).join('');
   const tpl = curTpl();
   const li = (ok, txt) => `<div class="li"><span class="dot ${ok ? '' : 'x'}">${ok ? CHECK : '!'}</span><span>${txt}</span></div>`;
   const ok = !!tpl;
@@ -246,7 +248,7 @@ function boardBox(tpl, bad) {
   const uses = {}, badG = new Set(), wired = {};
   tpl.pins.forEach(id => {
     const n = Number(ST.pins[id]); if (!(n >= 0)) return;
-    const def = ST.cat.pinDefs[id], sig = (id === 'PIN_TFT_BL' ? t('sig.BL') : t('sig.' + SIG[id])).split(' (')[0];
+    const def = ST.cat.pinDefs[id], sig = (id === 'PIN_TFT_BL' ? t('sig.BL') : t('sig.' + sigOf(id))).split(' (')[0];
     const first = !uses[n];
     (uses[n] = uses[n] || []).push({ color: GROUP_COLOR[def.group], text: first ? t('pgs.' + def.group) + ' · ' + sig : t('pgs.' + def.group) });
     if (DISP_SIGNAL[id]) wired[DISP_SIGNAL[id]] = { gpio: n, color: GROUP_COLOR[def.group] };
@@ -255,7 +257,7 @@ function boardBox(tpl, bad) {
   ST.V.errors.forEach(e => { if (e.gpio !== undefined) badG.add(Number(e.gpio)); });
   const T = { strap: t('brd.strap'), reset: t('brd.reset'), boot: t('brd.boot'), uartPort: t('brd.uart'), usbPort: t('brd.usb'), unused: t('brd.unused') };
   const d = ST.cat.displays.find(x => x.id === ST.parts.display);
-  const dinfo = { name: d.id.toUpperCase(), w: d.w, h: d.h, pins14: d.id !== 'st7796' };
+  const dinfo = { name: d.id.toUpperCase(), w: d.w, h: d.h, round: !!d.round, hdr: d.id === 'gc9a01' ? DISP_HDR_GC9A01 : (d.id === 'st7796' ? DISP_HDR9 : DISP_HDR14) };
   const hasBoard = ST.parts.board === 'esp32s3_n16r8';
   const left = hasBoard ? `<div class="drw brd"><h3>${t('brd.title')}</h3>${boardSvg(uses, badG, T, false)}</div>` : '';
   return `<div class="box" style="margin-top:22px"><div style="color:var(--mut);font-size:13px;margin-bottom:12px">${t('brd.note')}</div><div class="drawings">${left}<div class="drw disp"><h3>${t('brd.disp', { n: dinfo.name })}</h3>${displaySvg(dinfo, wired, T)}<div style="color:var(--mut);font-size:12px;margin-top:6px">${t('brd.dispnote')}</div></div></div></div>`;
@@ -266,7 +268,7 @@ function viewPins() {
   const bad = new Set(); V.errors.forEach(e => ['pin', 'a', 'b'].forEach(k => e[k] && bad.add(e[k])));
   const groups = GROUP_ORDER.filter(g => tpl.pins.some(id => ST.cat.pinDefs[id].group === g));
   const cards = groups.map(g => `<div class="pcard"><h3><i style="background:${GROUP_COLOR[g]}"></i>${t('pg.' + g)}</h3>${tpl.pins.filter(id => ST.cat.pinDefs[id].group === g).map(id => {
-    const def = ST.cat.pinDefs[id], sig = id === 'PIN_TFT_BL' ? t('sig.BL') : t('sig.' + SIG[id]);
+    const def = ST.cat.pinDefs[id], sig = id === 'PIN_TFT_BL' ? t('sig.BL') : t('sig.' + sigOf(id));
     return `<div class="prow"><div>${sig}<small>${id}${def.share && tpl.pins.some(o => o !== id && ST.cat.pinDefs[o].share === def.share) ? ' · ' + t('shared') : ''}</small></div><input class="pin ${bad.has(id) ? 'bad' : ''}" type="number" min="${def.optional ? -1 : 0}" max="48" value="${ST.pins[id]}" data-pin="${id}" aria-label="${esc(pinLabel(id))}"></div>`;
   }).join('')}</div>`).join('');
   const rows = tpl.pins.filter(id => ST.pins[id] >= 0).map(id => ({ id, n: Number(ST.pins[id]) })).sort((a, b) => a.n - b.n)

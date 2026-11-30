@@ -75,6 +75,7 @@ function boardMini() {
 /* Wyświetlacz: typowy moduł SPI z listwą pinów po lewej. pins: sygnał listwy -> {gpio, color} */
 const DISP_HDR14 = ['VCC', 'GND', 'CS', 'RESET', 'DC', 'SDI', 'SCK', 'LED', 'SDO', 'T_CLK', 'T_CS', 'T_DIN', 'T_DO', 'T_IRQ'];
 const DISP_HDR9 = DISP_HDR14.slice(0, 9);
+const DISP_HDR_GC9A01 = ['VCC', 'GND', 'SCK', 'SDI', 'DC', 'CS', 'RESET', 'LED'];  // okrągły moduł GC9A01: SCL, SDA, DC, CS, RST, BLK
 const DISP_SIGNAL = {  // id pinu w szablonie -> sygnał listwy wyświetlacza
   TFT_SCK: 'SCK', TFT_MOSI: 'SDI', TFT_DC: 'DC', TFT_CS: 'CS', TFT_RST: 'RESET', BRIGHTNESS_PIN: 'LED',
   TP_SCK: 'T_CLK', TP_MOSI: 'T_DIN', TP_MISO: 'T_DO', TP_CS: 'T_CS',
@@ -82,13 +83,13 @@ const DISP_SIGNAL = {  // id pinu w szablonie -> sygnał listwy wyświetlacza
 };
 const DISP_ALIAS = { SDI: 'SDI (MOSI)', SDO: 'SDO (MISO)', RESET: 'RESET', LED: 'LED (BL)' };
 
-function displaySvg(info, wired, T) {  // info: {name, w, h, pins14}
-  const hdr = info.pins14 ? DISP_HDR14 : DISP_HDR9, PITCH = 26, TOP = 40, BX = 190, BW = 270, W = 470;
+function displaySvg(info, wired, T) {  // info: {name, w, h, hdr, round}
+  const hdr = info.hdr, PITCH = 26, TOP = 40, BX = 190, BW = 270, W = 470;
   const H = TOP + hdr.length * PITCH + 50;
   const sw = BW - 118, sh = Math.round(sw * info.h / info.w);
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${info.name}">`;
   s += `<rect x="${BX}" y="${TOP - 24}" width="${BW}" height="${hdr.length * PITCH + 38}" rx="12" fill="#14213A" stroke="#3568B5" stroke-width="2"/>`;
-  s += `<rect x="${BX + 100}" y="${TOP - 8}" width="${sw}" height="${sh}" rx="5" fill="#05070D" stroke="#7FA7E8" stroke-width="1.5"/>`;
+  s += info.round ? `<circle cx="${BX + 100 + sw / 2}" cy="${TOP - 8 + sh / 2}" r="${Math.min(sw, sh) / 2}" fill="#05070D" stroke="#7FA7E8" stroke-width="1.5"/>` : `<rect x="${BX + 100}" y="${TOP - 8}" width="${sw}" height="${sh}" rx="5" fill="#05070D" stroke="#7FA7E8" stroke-width="1.5"/>`;
   s += `<text x="${BX + 100 + sw / 2}" y="${TOP - 8 + sh / 2 - 2}" text-anchor="middle" font-size="15" font-weight="800" fill="#CFE0FF" font-family="Segoe UI,Arial,sans-serif">${info.name}</text>`;
   s += `<text x="${BX + 100 + sw / 2}" y="${TOP - 8 + sh / 2 + 16}" text-anchor="middle" font-size="13" fill="#8FB0E8" font-family="Segoe UI,Arial,sans-serif">${info.w}×${info.h}</text>`;
   hdr.forEach((sig, i) => {

@@ -114,4 +114,43 @@ ok('wszystkie define z katalogu znalezione w plikach szablonów');
   assert(!Object.keys(c.pins).some(k => k.startsWith('TP_')));
   ok('Retro ILI9341 (łatki, RadioUi 320x240, logo wymagane)');
 }
+
+// 14. Wilma GC9A01 (klasyczny ESP32, okrągły ekran, 1 enkoder): własne domyślne piny i nazwy define
+{
+  const c = { board: 'esp32_classic', audio: 'pcm5102a', display: 'gc9a01', touch: false, encoders: true, mic: false, line: 'round' };
+  const t0 = gen.resolveTemplate(c).template;
+  assert.strictEqual(t0.id, 'wilma-gc9a01');
+  const pins = gen.defaultPins(t0);
+  assert.deepStrictEqual([pins.TFT_SCK, pins.TFT_MOSI, pins.TFT_DC, pins.TFT_CS, pins.TFT_RST, pins.BRIGHTNESS_PIN], [18, 23, 16, 5, 17, 4]);
+  assert.deepStrictEqual([pins.I2S_BCLK, pins.I2S_LRC, pins.I2S_DOUT, pins.ENC_BTNL, pins.ENC_BTNR, pins.ENC_BTNB], [26, 25, 22, 32, 33, 27]);
+  let vv = gen.validate({ ...c, pins });
+  assert.deepStrictEqual(vv.errors, []);
+  assert(vv.warnings.some(w => w.id === 'gpio_strapping' && w.gpio === 5));
+  assert(gen.validate({ ...c, pins: { ...pins, TFT_CS: 6 } }).errors.some(e => e.id === 'gpio_reserved'));
+  assert(gen.validate({ ...c, pins: { ...pins, I2S_DOUT: 34 } }).errors.some(e => e.id === 'gpio_inputonly'));
+  assert(gen.validate({ ...c, pins: { ...pins, ENC_BTNL: 34 } }).errors.length === 0);
+  assert.strictEqual(gen.resolveTemplate({ ...c, board: 'esp32s3_n16r8' }).template, null);  // bez PSRAM-owej płytki to inny projekt
+  const x = { ...c, pins: { ...pins, BRIGHTNESS_PIN: 21, ENC_BTNL: 34 }, lang: 'pl' };
+  const res = gen.generate(x, tpl, out, null);
+  const g = fs.readFileSync(res.ino, 'utf8');
+  assert(/#define TFT_BL 21\b/.test(g) && /#define ENC_CLK 34\b/.test(g) && /#define ENC_DT 33\b/.test(g) && /#define ENC_SW 27\b/.test(g) && /#define TFT_SCK 18\b/.test(g));
+  assert.strictEqual(res.log.filter(l => !l.found).length, 0);
+  assert(path.basename(res.dir) === 'Radio_Wilma_GC9A01' && fs.existsSync(path.join(res.dir, 'WebPage.h')));
+  const rd = fs.readFileSync(path.join(res.dir, 'README.md'), 'utf8');
+  assert(rd.includes('Huge APP (3MB No OTA/1MB SPIFFS)') && rd.includes('1 enkoder') && rd.includes('| TFT_BL | 21 |') && rd.includes('| ENC_CLK | 34 |'));
+  assert(!rd.includes('Zegar i pogoda') && rd.includes('Zegar i stacja') && rd.includes('Wi-Fi i panel'));
+  assert(!res.libs.some(l => /XPT2046/.test(l)));
+  const en = fs.readFileSync(path.join(gen.generate({ ...x, lang: 'en' }, tpl, out, null).dir, 'README.md'), 'utf8');
+  assert(en.includes('1 encoder') && en.includes('Clock and station'));
+  ok('Wilma GC9A01 (piny domyślne klasycznego ESP32, TFT_BL/ENC_CLK/ENC_DT/ENC_SW, README, Huge APP)');
+}
+// 15. każdy szablon ma piny z katalogu i domyślne piny bez błędów
+for (const t1 of gen.catalog.templates) {
+  for (const id of t1.pins) assert(gen.catalog.pinDefs[id], t1.id + ': brak pinDefs ' + id);
+  const r1 = t1.requires;
+  const v1 = gen.validate({ board: r1.board, audio: r1.audioKind === 'tuner' ? 'si4703' : 'pcm5102a', display: r1.display, touch: !!r1.touch, encoders: !!r1.encoders, mic: !!r1.mic, line: t1.line, templateId: t1.id, pins: gen.defaultPins(t1) });
+  assert.strictEqual(v1.template && v1.template.id, t1.id, 'szablon ' + t1.id);
+  assert.deepStrictEqual(v1.errors, [], 'domyślne piny ' + t1.id);
+}
+ok('katalog: domyślne piny każdego szablonu przechodzą walidację');
 console.log('\nWSZYSTKO OK:', n, 'grup testów');

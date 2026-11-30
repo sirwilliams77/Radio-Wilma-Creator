@@ -77,6 +77,13 @@
       "w": 480,
       "h": 320,
       "inch": "3,5\""
+    },
+    {
+      "id": "gc9a01",
+      "w": 240,
+      "h": 240,
+      "inch": "1,28\"",
+      "round": true
     }
   ],
   "audio": [
@@ -965,6 +972,81 @@
           "replace": "// 240 entries: frame version"
         }
       ]
+    },
+    {
+      "id": "wilma-gc9a01",
+      "source": "GC9A01/Radio_Wilma_GC9A01",
+      "sketch": "Radio_Wilma_GC9A01",
+      "accent": "#19D3F3",
+      "family": "wilma",
+      "requires": {
+        "board": "esp32_classic",
+        "audioKind": "i2s",
+        "display": "gc9a01",
+        "touch": false,
+        "encoders": true,
+        "mic": false
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB"
+      ],
+      "pinDefaults": {
+        "TFT_SCK": 18,
+        "TFT_MOSI": 23,
+        "TFT_DC": 16,
+        "TFT_CS": 5,
+        "TFT_RST": 17,
+        "BRIGHTNESS_PIN": 4,
+        "I2S_BCLK": 26,
+        "I2S_LRC": 25,
+        "I2S_DOUT": 22,
+        "ENC_BTNL": 32,
+        "ENC_BTNR": 33,
+        "ENC_BTNB": 27
+      },
+      "defineNames": {
+        "BRIGHTNESS_PIN": "TFT_BL",
+        "ENC_BTNL": "ENC_CLK",
+        "ENC_BTNR": "ENC_DT",
+        "ENC_BTNB": "ENC_SW"
+      },
+      "files": {
+        "main": "Radio_Wilma_GC9A01.ino"
+      },
+      "line": "round",
+      "encoderCount": 1,
+      "settings": [
+        [
+          "Board",
+          "ESP32 Dev Module"
+        ],
+        [
+          "Flash",
+          "4MB (default)"
+        ],
+        [
+          "Partition Scheme",
+          "Huge APP (3MB No OTA/1MB SPIFFS)"
+        ],
+        [
+          "Upload speed",
+          "921600"
+        ]
+      ],
+      "sigOverride": {
+        "BRIGHTNESS_PIN": "BLK"
+      }
     }
   ],
   "links": {

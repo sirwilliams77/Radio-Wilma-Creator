@@ -4,6 +4,7 @@ const I18N = {
   pl: {
     'line.w40': 'Radio Wilma 4.0', 'line.w40.d': 'Radio internetowe z dużym ekranem: dotyk, enkodery, wersje 2,4" i 3,5", także dla dzieci',
     'line.retro': 'Radio Wilma Retro', 'line.retro.d': 'Obrotowa skala FM w stylu retro, dotyk i enkodery',
+    'line.round': 'Radio Wilma GC9A01', 'line.round.d': 'Okrągły ekran 1,28" · jeden enkoder · klasyczny ESP32 (4 MB, bez PSRAM) · bez pogody',
     'line.fm': 'Radio FM', 'line.fm.d': 'Prawdziwe radio FM z RDS na tunerze Si4703, bez internetu',
     'line.android': 'Radio Wilma na Android', 'line.android.d': 'Aplikacja na telefon · plik APK na stronie projektu',
     'app.help': 'Wszystko robię za Ciebie. Jeśli coś jest niejasne, przejdź do kolejnego kroku, wrócić możesz w każdej chwili.',
@@ -30,21 +31,23 @@ const I18N = {
     'disp.ili9341': 'ILI9341 2,4" / 2,8" 320×240', 'disp.ili9341.n': 'SPI · oba rozmiary mają tę samą rozdzielczość',
     'disp.ili9488': 'ILI9488 3,5" 480×320', 'disp.ili9488.n': 'SPI · zwykle z dotykiem',
     'disp.st7796': 'ST7796 3,5" 480×320', 'disp.st7796.n': 'SPI · bez dotyku',
+    'disp.gc9a01': 'GC9A01 1,28" okrągły 240×240', 'disp.gc9a01.n': 'SPI · okrągły, bez dotyku',
     'board.esp32s3_n16r8': 'ESP32-S3 N16R8', 'board.esp32s3_n16r8.n': '16 MB flash · 8 MB PSRAM',
     'board.esp32s3_other': 'Inna ESP32-S3', 'board.esp32s3_other.n': 'N8R2, N8, N4… kod wymaga 16 MB flash i 8 MB PSRAM',
-    'board.esp32_classic': 'ESP32 klasyczny', 'board.esp32_classic.n': 'DevKit V1 (WROOM-32) · dla RADIO FM',
+    'board.esp32_classic': 'ESP32 klasyczny', 'board.esp32_classic.n': 'DevKit V1 (WROOM-32) · dla RADIO FM i Wilmy GC9A01',
     'audio.pcm5102a': 'PCM5102A', 'audio.pcm5102a.n': 'Moduł I2S, zalecane rezystory 47 Ω w liniach',
     'audio.weact': 'WeAct I2S Speaker', 'audio.weact.n': 'PCM5102A + 2×2,8 W, głośniki 4 Ω',
     'audio.max98357': 'MAX98357A', 'audio.max98357.n': 'Mono · jeszcze nieobsługiwany',
     'audio.si4703': 'Tuner Si4703 (FM + RDS)', 'audio.si4703.n': 'Prawdziwe radio FM, bez internetu',
     'ctl.touch': 'Dotyk XPT2046', 'ctl.touch.n': 'Gesty, lista stacji, kalibracja',
     'ctl.encoders': '2 enkodery', 'ctl.encoders.n': 'Głośność i stacje (KY-040 / EC11)',
+    'ctl.encoder1': '1 enkoder', 'ctl.encoder1.n': 'Obrót = głośność, klik = stacje, przytrzymanie = wyciszenie (KY-040 / EC11)',
     'ctl.mic': 'Mikrofon INMP441', 'ctl.mic.n': 'Sterowanie głosem', 'ctl.mic.soon': 'Sterowanie głosem · w przyszłości',
     'sum.title': 'Twój zestaw', 'sum.match': 'DOPASOWANY PROJEKT', 'sum.variant': 'WERSJA',
     'sum.nomatch': 'Ta konfiguracja jest w przygotowaniu.', 'sum.nearest': 'Najbliższe projekty:',
     'sum.use': 'Użyj tego', 'sum.fix': 'Do zmiany: {d}',
     'diff.display': 'wyświetlacz', 'diff.board': 'płytka', 'diff.audioKind': 'dźwięk', 'diff.touch': 'dotyk', 'diff.encoders': 'enkodery', 'diff.mic': 'mikrofon',
-    'sum.touch': 'dotyk', 'sum.encoders': 'enkodery', 'sum.mic': 'mikrofon', 'sum.none': 'brak sterowania',
+    'sum.touch': 'dotyk', 'sum.encoders': 'enkodery', 'sum.encoder1': 'enkoder', 'sum.mic': 'mikrofon', 'sum.none': 'brak sterowania',
 
     's2.title': 'Ekran startowy dopasuję sam',
     's2.sub': 'Wrzuć logo albo zostaw domyślne. Dopasuję je do wyświetlacza i pokażę, jak będzie wyglądać.',
@@ -66,7 +69,7 @@ const I18N = {
     'sig.SCK': 'SCK', 'sig.MOSI': 'MOSI', 'sig.MISO': 'MISO (SDO)', 'sig.DC': 'DC', 'sig.CS': 'CS', 'sig.RST': 'RST', 'sig.BL': 'Podświetlenie (-1 = na stałe)', 'sig.PWM': 'Podświetlenie (PWM)',
     'sig.BCLK': 'BCLK', 'sig.LRC': 'LRC (WS)', 'sig.DIN': 'DIN', 'sig.S1': 'S1 (CLK)', 'sig.S2': 'S2 (DT)', 'sig.KEY': 'KEY (przycisk)', 'sig.T_CS': 'T_CS', 'sig.T_DO': 'T_DO (MISO)', 'sig.T_CLK': 'T_CLK', 'sig.T_DIN': 'T_DIN',
     'pgs.tft': 'Ekran', 'pgs.audio': 'Dźwięk', 'pgs.tuner': 'Tuner', 'pgs.touch': 'Dotyk', 'pgs.enc1': 'Enkoder 1', 'pgs.enc2': 'Enkoder 2', 'pgs.mic': 'Mikrofon', 'brd.title': 'Płytka ESP32-S3-DevKitC-1', 'brd.disp': 'Wyświetlacz {n}', 'brd.unused': 'nie podłączaj', 'brd.dispnote': 'Typowy moduł SPI. Nazwy pinów porównaj z napisami na swoim wyświetlaczu. Piny dotyku (T_...) łączysz tylko, gdy masz dotyk.', 'brd.note': 'Kolorowe piny to te, które podłączasz; ten sam kolor i numer GPIO jest na płytce i na wyświetlaczu. Przerywany pomarańczowy pierścień to pin startowy (strapping). Szare piny są zajęte przez USB i pamięć PSRAM. Czerwona obwódka oznacza błąd w ustawieniu.', 'brd.strap': 'startowy', 'brd.reset': 'RST', 'brd.boot': 'BOOT', 'brd.uart': 'UART', 'brd.usb': 'USB',
-    'sig.SDA': 'SDA (SDIO)', 'sig.SCL': 'SCL (SCLK)', 'sig.SD': 'SD (dane)', 'sig.WS': 'WS',
+    'sig.SDA': 'SDA (SDIO)', 'sig.SCL': 'SCL (SCLK)', 'sig.SD': 'SD (dane)', 'sig.WS': 'WS', 'sig.BLK': 'Podświetlenie (BLK, włącz/wyłącz)',
     'shared': 'wspólne z ekranem',
 
     's4.title': 'Wszystko gotowe',
@@ -100,6 +103,7 @@ const I18N = {
   en: {
     'line.w40': 'Radio Wilma 4.0', 'line.w40.d': 'Internet radio with a big screen: touch, encoders, 2.4" and 3.5" versions, also for kids',
     'line.retro': 'Radio Wilma Retro', 'line.retro.d': 'Rotating retro FM dial, touch and encoders',
+    'line.round': 'Radio Wilma GC9A01', 'line.round.d': 'Round 1.28" screen · one encoder · classic ESP32 (4 MB, no PSRAM) · no weather',
     'line.fm': 'Radio FM', 'line.fm.d': 'Real FM radio with RDS on an Si4703 tuner, no internet',
     'line.android': 'Radio Wilma for Android', 'line.android.d': 'Phone app · APK on the project page',
     'app.help': 'I do everything for you. If something is unclear, move on to the next step; you can always come back.',
@@ -126,21 +130,23 @@ const I18N = {
     'disp.ili9341': 'ILI9341 2.4" / 2.8" 320×240', 'disp.ili9341.n': 'SPI · both sizes share the same resolution',
     'disp.ili9488': 'ILI9488 3.5" 480×320', 'disp.ili9488.n': 'SPI · usually with touch',
     'disp.st7796': 'ST7796 3.5" 480×320', 'disp.st7796.n': 'SPI · no touch',
+    'disp.gc9a01': 'GC9A01 1.28" round 240×240', 'disp.gc9a01.n': 'SPI · round, no touch',
     'board.esp32s3_n16r8': 'ESP32-S3 N16R8', 'board.esp32s3_n16r8.n': '16 MB flash · 8 MB PSRAM',
     'board.esp32s3_other': 'Other ESP32-S3', 'board.esp32s3_other.n': 'N8R2, N8, N4… the code needs 16 MB flash and 8 MB PSRAM',
-    'board.esp32_classic': 'Classic ESP32', 'board.esp32_classic.n': 'DevKit V1 (WROOM-32) · for RADIO FM',
+    'board.esp32_classic': 'Classic ESP32', 'board.esp32_classic.n': 'DevKit V1 (WROOM-32) · for RADIO FM and Wilma GC9A01',
     'audio.pcm5102a': 'PCM5102A', 'audio.pcm5102a.n': 'I2S module, 47 Ω resistors recommended on the lines',
     'audio.weact': 'WeAct I2S Speaker', 'audio.weact.n': 'PCM5102A + 2×2.8 W, 4 Ω speakers',
     'audio.max98357': 'MAX98357A', 'audio.max98357.n': 'Mono · not supported yet',
     'audio.si4703': 'Si4703 tuner (FM + RDS)', 'audio.si4703.n': 'Real FM radio, no internet',
     'ctl.touch': 'XPT2046 touch', 'ctl.touch.n': 'Gestures, station list, calibration',
     'ctl.encoders': '2 encoders', 'ctl.encoders.n': 'Volume and stations (KY-040 / EC11)',
+    'ctl.encoder1': '1 encoder', 'ctl.encoder1.n': 'Turn = volume, click = stations, hold = mute (KY-040 / EC11)',
     'ctl.mic': 'INMP441 microphone', 'ctl.mic.n': 'Voice control', 'ctl.mic.soon': 'Voice control · in the future',
     'sum.title': 'Your set', 'sum.match': 'MATCHED PROJECT', 'sum.variant': 'VERSION',
     'sum.nomatch': 'This configuration is in preparation.', 'sum.nearest': 'Closest projects:',
     'sum.use': 'Use this', 'sum.fix': 'To change: {d}',
     'diff.display': 'display', 'diff.board': 'board', 'diff.audioKind': 'sound', 'diff.touch': 'touch', 'diff.encoders': 'encoders', 'diff.mic': 'microphone',
-    'sum.touch': 'touch', 'sum.encoders': 'encoders', 'sum.mic': 'microphone', 'sum.none': 'no controls',
+    'sum.touch': 'touch', 'sum.encoders': 'encoders', 'sum.encoder1': 'encoder', 'sum.mic': 'microphone', 'sum.none': 'no controls',
 
     's2.title': 'I will fit the boot screen myself',
     's2.sub': 'Drop in a logo or keep the default. I fit it to your display and show how it will look.',
@@ -162,7 +168,7 @@ const I18N = {
     'sig.SCK': 'SCK', 'sig.MOSI': 'MOSI', 'sig.MISO': 'MISO (SDO)', 'sig.DC': 'DC', 'sig.CS': 'CS', 'sig.RST': 'RST', 'sig.BL': 'Backlight (-1 = always on)', 'sig.PWM': 'Backlight (PWM)',
     'sig.BCLK': 'BCLK', 'sig.LRC': 'LRC (WS)', 'sig.DIN': 'DIN', 'sig.S1': 'S1 (CLK)', 'sig.S2': 'S2 (DT)', 'sig.KEY': 'KEY (button)', 'sig.T_CS': 'T_CS', 'sig.T_DO': 'T_DO (MISO)', 'sig.T_CLK': 'T_CLK', 'sig.T_DIN': 'T_DIN',
     'pgs.tft': 'Display', 'pgs.audio': 'Audio', 'pgs.tuner': 'Tuner', 'pgs.touch': 'Touch', 'pgs.enc1': 'Encoder 1', 'pgs.enc2': 'Encoder 2', 'pgs.mic': 'Mic', 'brd.title': 'ESP32-S3-DevKitC-1 board', 'brd.disp': '{n} display', 'brd.unused': 'leave open', 'brd.dispnote': 'A typical SPI module. Compare the pin names with the labels on your display. Wire the touch pins (T_...) only if you have touch.', 'brd.note': 'Coloured pins are the ones you wire; the same colour and GPIO number appears on the board and on the display. A dashed orange ring is a strapping pin. Grey pins are taken by USB and PSRAM. A red outline marks a setting error.', 'brd.strap': 'strapping', 'brd.reset': 'RST', 'brd.boot': 'BOOT', 'brd.uart': 'UART', 'brd.usb': 'USB',
-    'sig.SDA': 'SDA (SDIO)', 'sig.SCL': 'SCL (SCLK)', 'sig.SD': 'SD (data)', 'sig.WS': 'WS',
+    'sig.SDA': 'SDA (SDIO)', 'sig.SCL': 'SCL (SCLK)', 'sig.SD': 'SD (data)', 'sig.WS': 'WS', 'sig.BLK': 'Backlight (BLK, on/off)',
     'shared': 'shared with display',
 
     's4.title': 'All set',
@@ -209,7 +215,8 @@ const PROJ = {
     'wilma-st7796': ['Wilma 4.0 ST7796 Retro', 'ST7796 3,5" · same enkodery · obrotowa skala FM'],
     'wilma-st7796-mic': ['Radio Wilma + mikrofon', 'ST7796 · enkodery · sterowanie głosem'],
     'wilma-kids': ['Radio Wilma Kids', 'ILI9488 · dotyk · dla dzieci 4–6 lat'],
-    'radiofm': ['RADIO FM', 'ILI9341 · tuner Si4703 z RDS · klasyczny ESP32']
+    'radiofm': ['RADIO FM', 'ILI9341 · tuner Si4703 z RDS · klasyczny ESP32'],
+    'wilma-gc9a01': ['Wilma GC9A01', 'Okrągły 1,28" 240×240 · 1 enkoder · klasyczny ESP32 · bez pogody']
   },
   en: {
     'wilma40-touch': ['Radio Wilma 4.0 Touch', 'ILI9488 3.5" · touch and gestures'],
@@ -223,7 +230,8 @@ const PROJ = {
     'wilma-st7796': ['Wilma 4.0 ST7796 Retro', 'ST7796 3.5" · encoders only · rotating FM dial'],
     'wilma-st7796-mic': ['Radio Wilma + microphone', 'ST7796 · encoders · voice control'],
     'wilma-kids': ['Radio Wilma Kids', 'ILI9488 · touch · for kids aged 4–6'],
-    'radiofm': ['RADIO FM', 'ILI9341 · Si4703 tuner with RDS · classic ESP32']
+    'radiofm': ['RADIO FM', 'ILI9341 · Si4703 tuner with RDS · classic ESP32'],
+    'wilma-gc9a01': ['Wilma GC9A01', 'Round 1.28" 240×240 · 1 encoder · classic ESP32 · no weather']
   }
 };
 
