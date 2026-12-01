@@ -29,7 +29,7 @@ const mimeOf = f => ({ '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'imag
 ipcMain.handle('init', () => {
   const docs = app.getPath('documents');
   const arduino = path.join(docs, 'Arduino');
-  const available = gen.catalog.templates.map(t => ({ id: t.id, ok: fs.existsSync(path.join(TEMPLATES, t.id, t.files.main)) }));
+  const available = gen.catalog.templates.map(t => ({ id: t.id, ok: !t.soon && fs.existsSync(path.join(TEMPLATES, t.dir || t.id, t.files.main)) }));
   return {
     catalog: gen.catalog,
     defaultOut: fs.existsSync(arduino) ? arduino : path.join(docs, 'RadioWilma'),
@@ -46,8 +46,9 @@ ipcMain.handle('pickImage', async (_e, title) => {
   const r = await dialog.showOpenDialog({ title, properties: ['openFile'], filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }] });
   if (r.canceled) return null;
   const f = r.filePaths[0];
-  if (fs.statSync(f).size > 25 * 1024 * 1024) return { error: 'too_big' };
-  return { name: path.basename(f), url: dataUrl(f, mimeOf(f)) };
+  const size = fs.statSync(f).size;
+  if (size > 15 * 1024 * 1024) return { error: 'too_big', size };
+  return { name: path.basename(f), size, url: dataUrl(f, mimeOf(f)) };
 });
 ipcMain.handle('generate', (_e, cfg, outDir, logo) => {
   try {
