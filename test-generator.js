@@ -1,5 +1,5 @@
 'use strict';
-// Test generatora (8 wariantów Radio Wilma 4.0). Użycie: node test-generator.js [folder templates]
+// Test generatora (warianty Wilma, Retro i Kaseta). Użycie: node test-generator.js [folder templates]
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
 const gen = require('./generator');
 const tpl = process.argv[2] || path.join(__dirname, 'templates');
@@ -22,12 +22,31 @@ const MATRIX = [
   [{ display: 'ili9341', encoderCount: 2 }, 'wilma40-ili9341-enc2']
 ];
 for (const [cfg, id] of MATRIX) assert.strictEqual(T(cfg), id, JSON.stringify(cfg));
-assert.deepStrictEqual(gen.catalog.templates.map(t => t.id).sort(), MATRIX.map(m => m[1]).sort());
+// Retro i Kaseta wybiera się osobno (pole style); ten sam ekran i sterowanie bez style daje wariant Wilma
+const TS = (style, o) => (gen.resolveTemplate({ ...base(o), style }).template || {}).id;
+const STYLED = [
+  ['retro', { display: 'ili9488', touch: true }, 'retro-ili9488'],
+  ['retro', { display: 'ili9488', encoderCount: 2 }, 'retro-ili9488-enc'],
+  ['retro', { display: 'st7796', encoderCount: 2 }, 'retro-st7796'],
+  ['retro', { display: 'ili9488', encoderCount: 1 }, 'retro-ili9488-enc1'],
+  ['retro', { display: 'st7796', encoderCount: 1 }, 'retro-st7796-1'],
+  ['kaseta', { display: 'ili9341', encoderCount: 1 }, 'kaseta-ili9341-1'],
+  ['kaseta', { display: 'ili9341', encoderCount: 2 }, 'kaseta-ili9341-2'],
+  ['kaseta', { display: 'st7796', encoderCount: 1 }, 'kaseta-st7796-1'],
+  ['kaseta', { display: 'st7796', encoderCount: 2 }, 'kaseta-st7796-2'],
+  ['kaseta', { display: 'ili9488', encoderCount: 1 }, 'kaseta-ili9488-1'],
+  ['kaseta', { display: 'ili9488', encoderCount: 2 }, 'kaseta-ili9488-2']
+];
+for (const [st, cfg, id] of STYLED) assert.strictEqual(TS(st, cfg), id, st + JSON.stringify(cfg));
+assert.strictEqual(TS('retro', { display: 'st7796', encoderCount: 1 }), 'retro-st7796-1');
+assert.strictEqual(TS('retro', { display: 'ili9488', encoderCount: 1 }), 'retro-ili9488-enc1');
+assert.strictEqual(TS('kaseta', { display: 'ili9488', touch: true }), undefined);  // Kaseta nie ma dotyku
+assert.deepStrictEqual(gen.catalog.templates.map(t => t.id).sort(), MATRIX.map(m => m[1]).concat(STYLED.map(m => m[2])).sort());
 assert.deepStrictEqual(gen.catalog.displays.map(d => d.id).sort(), ['ili9341', 'ili9488', 'st7796']);
 assert.strictEqual(T({ display: 'st7796', touch: true }), undefined);
 assert.strictEqual(T({ display: 'ili9488', touch: true, encoderCount: 2 }), undefined);
 assert.strictEqual((gen.resolveTemplate({ board: 'esp32s3_n16r8', audio: 'pcm5102a', display: 'ili9488', touch: false, encoders: true }).template || {}).id, 'wilma40-enkoder');  // stare pole logiczne = 2 enkodery
-ok('dobór szablonów: 8 wariantów, brak Retro / Kids / FM / GC9A01 / mikrofonu');
+ok('dobór szablonów: 8 wariantów Wilma + 5 Retro + 6 Kaseta, brak Kids / FM / GC9A01 / mikrofonu');
 
 // 2. walidacja
 let v = gen.validate(withPins(base({ display: 'st7796', touch: true })));
@@ -59,12 +78,12 @@ const logoBuf = Buffer.alloc(480 * 320 * 2); for (let i = 0; i < 480 * 320; i++)
 const touch = { ...withPins(base({ display: 'ili9488', touch: true })), wifiSsid: 'Dom"1', wifiPass: 'x\\y', lang: 'en' };
 touch.pins.I2S_DOUT = 38; touch.pins.TP_CS = 39;
 let r = gen.generate(touch, tpl, out, { w: 480, h: 320, rgb565: logoBuf });
-let ino = read(r.dir, 'Radio_Wilma_4_0_Touch.ino');
+let ino = read(r.dir, 'Radio_Wilma_Touch.ino');
 assert(/#define I2S_DOUT 38/.test(ino) && /#define TP_CS 39/.test(read(r.dir, 'TouchInput.h')));
-assert(fs.existsSync(path.join(r.dir, 'README.md')) && fs.existsSync(path.join(r.dir, 'LICENSE')) && path.basename(r.dir) === 'Radio_Wilma_4_0_Touch');
+assert(fs.existsSync(path.join(r.dir, 'README.md')) && fs.existsSync(path.join(r.dir, 'LICENSE')) && path.basename(r.dir) === 'Radio_Wilma_Touch');
 ok('ILI9488 + dotyk: piny w .ino i TouchInput.h, README, LICENSE, folder = nazwa .ino');
 r = gen.generate(touch, tpl, out, null);
-assert(path.basename(path.dirname(r.dir)) === 'Radio_Wilma_4_0_Touch_2');
+assert(path.basename(path.dirname(r.dir)) === 'Radio_Wilma_Touch_2');
 ok('drugie generowanie nie nadpisuje');
 
 // 4. szkic Enkoder: ENC_COUNT 1 / 2, ekran, README
@@ -107,7 +126,7 @@ ok('ILI9341 + enkodery: ekran ILI9341, bez dotyku, README bez kalibracji, folder
   const zlib = require('zlib');
   const mk = (w, h) => { const img = Buffer.alloc(w * h * 2); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) img.writeUInt16LE((((x >> 4) & 31) << 11) | (((y >> 3) & 63) << 5) | ((x + y) >> 6 & 31), (y * w + x) * 2); return img; };  // gładki gradient jak prawdziwe logo
   const LOGO_IDS = ['wilma40-touch', 'wilma40-enkoder-1', 'wilma40-enkoder', 'wilma40-st7796-1', 'wilma40-st7796', 'wilma40-ili9341', 'wilma40-ili9341-enc1', 'wilma40-ili9341-enc2'];
-  assert.deepStrictEqual(gen.catalog.templates.filter(x => x.logo).map(x => x.id).sort(), [...LOGO_IDS].sort(), 'kazdy wariant z logo ma kompresje');
+  assert.deepStrictEqual(gen.catalog.templates.filter(x => x.logo && x.logoZ).map(x => x.id).sort(), [...LOGO_IDS].sort(), 'kazdy wariant z logo ma kompresje');
   for (const id of LOGO_IDS) {
     const t1 = gen.catalog.templates.find(x => x.id === id); assert(t1.logoZ, id + ' logoZ');
     const w = t1.logo.w, h = t1.logo.h, img = mk(w, h);
@@ -139,10 +158,56 @@ ok('ILI9341 + dotyk: 320×240, logo');
 for (const t1 of gen.catalog.templates) {
   for (const id of t1.pins) assert(gen.catalog.pinDefs[id], t1.id + ': brak pinDefs ' + id);
   const r1 = t1.requires;
-  const v1 = gen.validate({ board: r1.board, audio: 'pcm5102a', display: r1.display, touch: !!r1.touch, encoderCount: r1.encoderCount, pins: gen.defaultPins(t1) });
+  const v1 = gen.validate({ board: r1.board, audio: 'pcm5102a', display: r1.display, touch: !!r1.touch, encoderCount: r1.encoderCount, style: t1.style, pins: gen.defaultPins(t1) });
   assert.strictEqual(v1.template && v1.template.id, t1.id);
   assert.deepStrictEqual(v1.errors, t1.soon ? [{ id: 'template_soon' }] : [], 'domyślne piny ' + t1.id);
 }
-assert(!JSON.stringify(gen.catalog).match(/gc9a01|retro|radiofm|kids|si4703|esp32_classic/i));
+assert(!JSON.stringify(gen.catalog).match(/gc9a01|radiofm|kids|si4703|esp32_classic/i));
 ok('katalog: domyślne piny przechodzą walidację, nic z usuniętych projektów');
+
+// 7. Retro i Kaseta: piny, łatki ekranu i enkoderów, README bez nieprawdziwych sekcji
+{
+  const mk = (style, o) => { const c = { ...base(o), style }; return { ...c, pins: gen.defaultPins(gen.resolveTemplate(c).template) }; };
+  let r = gen.generate(mk('retro', { display: 'ili9488', touch: true }), tpl, out, { w: 480, h: 320, rgb565: logoBuf });
+  assert(read(r.dir, 'Radio_Wilma.ino').includes('Arduino_ILI9488_18bit') && read(r.dir, 'TouchInput.h').includes('#define TP_CS 8'));
+  assert(read(r.dir, 'StartLogo.cpp').includes('START_LOGO[480 * 320]') && path.basename(r.dir) === 'Radio_Wilma');
+  let rd = read(r.dir, 'README.md');
+  assert(rd.includes('dotyk XPT2046 + 2 enkodery') && rd.includes('Retro ILI9488') && rd.includes('Pogoda'));
+  // Retro ILI9488 bez dotyku: zaślepka TouchInput.h, bez pinów TP_ i biblioteki XPT2046, README bez opisu dotyku
+  const rc = mk('retro', { display: 'ili9488', encoderCount: 2 });
+  assert(!Object.keys(rc.pins).some(k => k.startsWith('TP_')) && rc.pins.ENC2_BTNL !== undefined);
+  r = gen.generate({ ...rc, lang: 'pl' }, tpl, out, { w: 480, h: 320, rgb565: logoBuf });
+  assert(read(r.dir, 'TouchInput.h').includes('BEZ DOTYKU') && !read(r.dir, 'TouchInput.h').includes('XPT2046_Touchscreen.h'));
+  assert(read(r.dir, 'Radio_Wilma.ino').includes('Arduino_ILI9488_18bit') && read(r.dir, 'StartLogo.cpp').includes('START_LOGO[480 * 320]'));
+  assert(r.libs.every(l => !/XPT2046/.test(l)) && r.log.every(l => l.found));
+  rd = read(r.dir, 'README.md');
+  assert(!/dotyk|dotknię|kalibracj|XPT2046|T_IRQ/i.test(rd) && rd.includes('| Enkoder | Efekt |'));
+  r = gen.generate(mk('retro', { display: 'st7796', encoderCount: 2 }), tpl, out, null);
+  assert(read(r.dir, 'Radio_Wilma.ino').includes('Arduino_ST7796') && !fs.existsSync(path.join(r.dir, 'TouchInput.h')));
+  // Retro z jednym enkoderem: ENC_COUNT 1, bez pinów ENC2, README z opisem jednej gałki
+  for (const [d, id] of [['ili9488', 'retro-ili9488-enc1'], ['st7796', 'retro-st7796-1']]) {
+    const c1 = mk('retro', { display: d, encoderCount: 1 });
+    assert(c1.pins.ENC2_BTNL === undefined && c1.pins.ENC_BTNL !== undefined);
+    r = gen.generate({ ...c1, lang: 'pl' }, tpl, out, null);
+    const ino = read(r.dir, 'Radio_Wilma.ino');
+    assert(/^#define ENC_COUNT 1 /m.test(ino) && /^#if ENC_COUNT == 2$/m.test(ino) && r.log.every(l => l.found), id);
+    rd = read(r.dir, 'README.md');
+    assert(rd.includes('Sterowanie jednym enkoderem') && !rd.includes('| Enkoder | Efekt |') && !/ENC2_BTNL \d+/.test(rd), id);
+  }
+  const kas = (d, e) => gen.generate(mk('kaseta', { display: d, encoderCount: e }), tpl, out, null);
+  r = kas('ili9341', 1);
+  let dc = read(r.dir, 'DisplayConfig.h');
+  assert(/^#define DISPLAY_MODEL DISPLAY_ILI9341$/m.test(dc) && /^#define ENC_COUNT 1 /m.test(dc) && path.basename(r.dir) === 'Radio_Wilma_Kaseta');
+  assert(!/ENC2_BTNL \d+/.test(read(r.dir, 'README.md')) && !read(r.dir, 'README.md').includes('Zegar i pogoda') && !read(r.dir, 'README.md').includes('Sterowanie jednym enkoderem'));
+  r = kas('st7796', 2);
+  dc = read(r.dir, 'DisplayConfig.h');
+  assert(/^#define DISPLAY_MODEL DISPLAY_ST7796$/m.test(dc) && /^#define ENC_COUNT 2 /m.test(dc) && read(r.dir, 'README.md').includes('ENC2_BTNL'));
+  r = kas('ili9488', 2);
+  assert(/^#define DISPLAY_MODEL DISPLAY_ILI9488$/m.test(read(r.dir, 'DisplayConfig.h')));
+  // zmiana pinów trafia do szkicu Kasety
+  const c = mk('kaseta', { display: 'st7796', encoderCount: 1 }); c.pins.I2S_DOUT = 38;
+  r = gen.generate(c, tpl, out, null);
+  assert(/^#define I2S_DOUT 38$/m.test(read(r.dir, 'Radio_Wilma_Kaseta.ino')));
+}
+ok('Retro (ILI9488 dotyk + 2 enkodery, ST7796) i Kaseta (3 ekrany × 1–2 enkodery): łatki, piny, README');
 console.log('\nWSZYSTKO OK:', n, 'grup testów');

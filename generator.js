@@ -25,7 +25,7 @@ function candidates(cfg) {
   return catalog.templates.filter(t => {
     const r = t.requires;
     return r.display === cfg.display && r.board === cfg.board && r.audioKind === kind &&
-      !!r.touch === !!cfg.touch && encCount(r) === encCount(cfg);
+      !!r.touch === !!cfg.touch && encCount(r) === encCount(cfg) && (t.style || 'wilma') === (cfg.style || 'wilma');
   });
 }
 
@@ -38,7 +38,7 @@ function resolveTemplate(cfg) {
 
 // Najbliższe szablony i różnice (do podpowiedzi „czego brakuje”).
 function nearest(cfg, n = 3) {
-  const pool = catalog.templates.filter(t => !t.future && !t.soon);
+  const pool = catalog.templates.filter(t => !t.future && !t.soon && (t.style || 'wilma') === (cfg.style || 'wilma'));
   const kind = audioKind(cfg);
   const cur = { display: cfg.display, board: cfg.board, audioKind: kind, touch: !!cfg.touch, encoderCount: encCount(cfg) };
   return pool.map(t => {
@@ -154,6 +154,21 @@ function arduinoSettings(tpl) {
 // (controls, web panel, screensaver, power, licences) are taken from the template README; old
 // "start logo", change-log, file-list and wiring sections are dropped because they no longer apply.
 const KEEP_SECTION = /^(Sterowanie|Wi-Fi i panel|Uwagi|Wygaszacz|Panel WWW|Wyszukiwanie stacji|Podgl[aą]d ekranu|Orientacja i (dotyk|ekran)|Zasilanie|Licencj|Bezpiecze[nń]stwo po[lł][aą]cze[nń])/i;
+// Szkic Retro bez dotyku: z opisu zostają tylko enkodery (usuwamy tabelę gestów, kalibrację i licencję biblioteki dotyku).
+function stripTouch(b) {
+  b = b.replace(/\| Dotyk \| Efekt \|[\s\S]*?\n\n/, '');
+  b = b.replace(/; dotyk obraca się razem z obrazem/g, '');
+  b = b.replace(/pierwszy dotyk lub obrót/g, 'pierwszy obrót');
+  b = b.replace(/ostatnie dotknięcia, obroty enkoderów/g, 'ostatnie obroty enkoderów');
+  b = b.replace(/Pomaga szukać\s+fałszywych dotknięć[\s\S]*?`TouchInput\.h`\./, 'Pomaga szukać problemów bez monitora portu.');
+  b = b.replace(/bez dotyku i bez obrotu pokrętłem/g, 'bez obrotu pokrętłem');
+  b = b.replace(/Pierwszy dotyk ekranu albo pierwszy obrót pokrętłem/g, 'Pierwszy obrót pokrętłem');
+  b = b.replace(/a ten sam dotyk lub obrót/g, 'a ten sam obrót');
+  b = b.replace(/^Linie dotyku dzielą[^\n]*\n\n?/gm, '');
+  b = b.replace(/^\| XPT2046_Touchscreen[^\n]*\n/gm, '');
+  return b;
+}
+
 function keptSections(srcDir, tpl) {
   const fp = path.join(srcDir, 'README.md');
   if (!fs.existsSync(fp)) return [];
@@ -163,7 +178,7 @@ function keptSections(srcDir, tpl) {
     const m = /^## (.*)$/.exec(line);
     if (m) {
       const title = m[1].replace(/\s*\((od wersji|since version)[^)]*\)\s*/i, '').trim();
-      const oneEnc = encCount(tpl.requires) === 1;  // jeden enkoder ma własny opis sterowania (readmeMd)
+      const oneEnc = encCount(tpl.requires) === 1 && ['wilma', 'retro'].includes(tpl.style || 'wilma');  // jeden enkoder ma własny opis sterowania (readmeMd)
       const keep = (KEEP_SECTION.test(title) || /^Pogoda$/i.test(title)) && !(oneEnc && /^Sterowanie/i.test(title));
       cur = keep ? { title, body: [] } : null;
       if (cur) out.push(cur);
@@ -171,6 +186,7 @@ function keptSections(srcDir, tpl) {
   }
   return out.map(x => {
     let b = x.body.join('\n');
+    if (tpl.noTouch) b = stripTouch(b);
     b = b.replace(/^- [^\n]*nie pokazuje już[^\n]*\n(?:[ \t]+[^\n]*\n?)*/gim, '');                 // history remark; the generated "Clock and weather" section says it
     b = b.replace(/### Wariant z jednym enkoderem[\s\S]*$/, '');                                 // instrukcja ręcznej zmiany ENC_COUNT: kreator robi to sam
     b = b.replace(/\s*Nowości w wersji [0-9.]+:?/g, ' Najważniejsze funkcje:');
@@ -180,7 +196,7 @@ function keptSections(srcDir, tpl) {
 }
 
 function readmeMd(cfg, tpl, srcDir, logo, appVersion) {
-  const pl = cfg.lang !== 'en', encN = encCount(tpl.requires);
+  const pl = cfg.lang !== 'en', encN = encCount(tpl.requires) || tpl.extraEncoders || 0;  // Retro ILI9488: dotyk i dwa enkodery naraz
   const disp = (catalog.displays || []).find(d => d.id === cfg.display) || {};
   const ctl = [cfg.touch && (pl ? 'dotyk XPT2046' : 'XPT2046 touch'), encN === 1 && (pl ? '1 enkoder' : '1 encoder'), encN === 2 && (pl ? '2 enkodery' : '2 encoders')].filter(Boolean).join(' + ') || (pl ? 'brak' : 'none');
   const T = (a, b) => (pl ? a : b);
@@ -188,15 +204,16 @@ function readmeMd(cfg, tpl, srcDir, logo, appVersion) {
   const rows = tpl.pins.map(id => `| ${(tpl.defineNames && tpl.defineNames[id]) || id} | ${cfg.pins[id]} |`).join('\n');
   const st = arduinoSettings(tpl).map(([a, b]) => `- ${a}: **${b}**`).join('\n');
   const lb = libsFor(tpl, cfg).map(x => `- ${x}`).join('\n');
-  const title = T('Radio Wilma: ', 'Radio Wilma: ') + `${(disp.id || cfg.display || '').toUpperCase()} ${disp.w || ''}×${disp.h || ''}`;
+  const title = T('Radio Wilma: ', 'Radio Wilma: ') + (tpl.style === 'retro' ? 'Retro ' : tpl.style === 'kaseta' ? 'Kaseta ' : '') + `${(disp.id || cfg.display || '').toUpperCase()} ${disp.w || ''}×${disp.h || ''}`;
   let m = `# ${title}\n\n${T('Szkic wygenerowany przez **Radio Wilma Creator**', 'Sketch generated by **Radio Wilma Creator**')}${appVersion ? ' ' + appVersion : ''} (${T('szablon', 'template')} \`${tpl.id}\`).\n${beta}\n`;
   m += `## ${T('Twój zestaw', 'Your parts')}\n\n| | |\n|---|---|\n| ${T('Płytka', 'Board')} | ${cfg.board === 'esp32s3_n16r8' ? 'ESP32-S3 N16R8' : (cfg.board === 'esp32_classic' ? 'ESP32 (classic)' : cfg.board)} |\n| ${T('Wyświetlacz', 'Display')} | ${(disp.id || cfg.display).toUpperCase()} ${disp.w}×${disp.h} |\n| ${T('Dźwięk', 'Audio')} | ${String(cfg.audio).toUpperCase()} |\n| ${T('Sterowanie', 'Controls')} | ${ctl} |\n\n`;
   m += `## ${T('Piny', 'Pins')}\n\n${T('To są piny zapisane w szkicu (zmienisz je w Kreatorze i wygenerujesz szkic ponownie albo ręcznie w pliku .ino).', 'These are the pins written into the sketch (change them in the Creator and generate again, or edit the .ino by hand).')}\n\n| ${T('Sygnał', 'Signal')} | GPIO |\n|---|---|\n${rows}\n\n`;
   m += `## ${T('Kompilacja (Arduino IDE)', 'Building (Arduino IDE)')}\n\n${st}\n\n${T('Folder szkicu musi nazywać się', 'The sketch folder must be named')} **${tpl.sketch}** (${T('jak plik .ino', 'same as the .ino file')}).\n\n${T('Biblioteki (Menedżer bibliotek):', 'Libraries (Library Manager):')}\n${lb}\n\n`;
   const logoTxt = logo ? T(`Przy uruchomieniu przez 3 s pokazuje się logo wgrane w Kreatorze (${logo.w}×${logo.h} pikseli). Obraz jest w pliku \`StartLogo.cpp\`, a czas wyświetlania to stała \`START_LOGO_MS\` w \`StartLogo.h\`. Żeby zmienić logo, wygeneruj szkic jeszcze raz w Kreatorze z innym obrazem.`, `At start-up the logo you chose in the Creator (${logo.w}×${logo.h} pixels) is shown for 3 s. The image is in \`StartLogo.cpp\`; the display time is \`START_LOGO_MS\` in \`StartLogo.h\`. To change it, generate the sketch again in the Creator with another image.`) : T('Ten szkic nie ma ekranu startowego z logo.', 'This sketch has no start-up logo screen.');
   m += `## ${T('Ekran startowy', 'Start screen')}\n\n${logoTxt}\n\n`;
-  m += `## ${T('Zegar i pogoda', 'Clock and weather')}\n\n${T('Ekran główny pokazuje zegar, datę, temperaturę i miejscowość oraz animowaną ikonę pogody. Dane pochodzą z [Open-Meteo](https://open-meteo.com/) (bezpłatne, bez klucza). Miejscowość i animację ustawisz w panelu WWW: Ustawienia → Pogoda. Czas jest ustawiany z internetu (NTP), strefa czasowa jest zapisana w szkicu (stała `TIME_ZONE`).', 'The main screen shows the clock, the date, the temperature and place, and an animated weather icon. The data comes from [Open-Meteo](https://open-meteo.com/) (free, no key). Set the place and the animation in the web panel: Settings → Weather. The time comes from the internet (NTP); the time zone is the `TIME_ZONE` constant in the sketch.')}\n\n`;
-  if (encN === 1) m += `## ${T('Sterowanie jednym enkoderem', 'One-encoder controls')}\n\n${T('**Klik** przechodzi po kolei: Stacje → Głośność → Dół → Środek → Góra → znów Stacje. **Obrót** zmienia to, co jest podświetlone: stację (radio łączy się po chwili spoczynku gałki), głośność albo wybrany ton. Obrót na ekranie głównym od razu zmienia głośność. **Przytrzymanie 0,8 s** wycisza i włącza dźwięk; obrót głośności zdejmuje też wyciszenie. Ekrany wracają do głównego po 2 s bez użycia gałki. Tony „Płasko” ustawisz w panelu WWW (Korektor tonów). Podłączasz tylko enkoder 1; kreator ustawił w szkicu jeden enkoder (`ENC_COUNT 1`).', '**A click** steps through Stations → Volume → Low → Mid → High → Stations. **Turning** changes what is highlighted: a station (the radio connects after the knob rests for a moment), the volume or the chosen tone. Turning on the main screen changes the volume at once. **Holding for 0.8 s** mutes and unmutes; turning the volume also lifts the mute. The screens go back to the main screen after 2 s without use. Reset the tones to flat in the web panel (Tone corrector). You connect encoder 1 only; the Creator set the sketch to one encoder (`ENC_COUNT 1`).')}\n\n`;
+  if (!tpl.noWeather) m += `## ${T('Zegar i pogoda', 'Clock and weather')}\n\n${T('Ekran główny pokazuje zegar, datę, temperaturę i miejscowość oraz animowaną ikonę pogody. Dane pochodzą z [Open-Meteo](https://open-meteo.com/) (bezpłatne, bez klucza). Miejscowość i animację ustawisz w panelu WWW: Ustawienia → Pogoda. Czas jest ustawiany z internetu (NTP), strefa czasowa jest zapisana w szkicu (stała `TIME_ZONE`).', 'The main screen shows the clock, the date, the temperature and place, and an animated weather icon. The data comes from [Open-Meteo](https://open-meteo.com/) (free, no key). Set the place and the animation in the web panel: Settings → Weather. The time comes from the internet (NTP); the time zone is the `TIME_ZONE` constant in the sketch.')}\n\n`;
+  if (encN === 1 && (tpl.style || 'wilma') === 'wilma') m += `## ${T('Sterowanie jednym enkoderem', 'One-encoder controls')}\n\n${T('**Klik** przechodzi po kolei: Stacje → Głośność → Dół → Środek → Góra → znów Stacje. **Obrót** zmienia to, co jest podświetlone: stację (radio łączy się po chwili spoczynku gałki), głośność albo wybrany ton. Obrót na ekranie głównym od razu zmienia głośność. **Przytrzymanie 0,8 s** wycisza i włącza dźwięk; obrót głośności zdejmuje też wyciszenie. Ekrany wracają do głównego po 2 s bez użycia gałki. Tony „Płasko” ustawisz w panelu WWW (Korektor tonów). Podłączasz tylko enkoder 1; kreator ustawił w szkicu jeden enkoder (`ENC_COUNT 1`).', '**A click** steps through Stations → Volume → Low → Mid → High → Stations. **Turning** changes what is highlighted: a station (the radio connects after the knob rests for a moment), the volume or the chosen tone. Turning on the main screen changes the volume at once. **Holding for 0.8 s** mutes and unmutes; turning the volume also lifts the mute. The screens go back to the main screen after 2 s without use. Reset the tones to flat in the web panel (Tone corrector). You connect encoder 1 only; the Creator set the sketch to one encoder (`ENC_COUNT 1`).')}\n\n`;
+  if (encN === 1 && tpl.style === 'retro') m += `## ${T('Sterowanie jednym enkoderem', 'One-encoder controls')}\n\n${T('**Klik** przechodzi po kolei: Stacje → Głośność → Dół → Środek → Góra → znów Stacje. **Obrót** zmienia to, co jest podświetlone: stację (radio łączy się po chwili spoczynku gałki), głośność albo wybrany ton. Obrót na ekranie głównym od razu zmienia głośność. **Przytrzymanie 0,8 s** wycisza i włącza dźwięk; obrót głośności zdejmuje też wyciszenie. Ekrany wracają do głównego po 2 s bez użycia gałki. Tony „Płasko” ustawisz w panelu WWW (Korektor tonów). Podłączasz tylko enkoder 1 (S1 / S2 / KEY); kreator ustawił w szkicu jeden enkoder (`ENC_COUNT 1`).', '**A click** steps through Stations → Volume → Low → Mid → High → Stations. **Turning** changes what is highlighted: a station (the radio connects after the knob rests for a moment), the volume or the chosen tone. Turning on the main screen changes the volume at once. **Holding for 0.8 s** mutes and unmutes; turning the volume also lifts the mute. The screens go back to the main screen after 2 s without use. Reset the tones to flat in the web panel (Tone corrector). You connect encoder 1 only (S1 / S2 / KEY); the Creator set the sketch to one encoder (`ENC_COUNT 1`).')}\n\n`;
   if (!pl) m += `> The sections below are the author's original description (in Polish).\n\n`;
   m += keptSections(srcDir, tpl).join('\n');
   return m.replace(/\n{3,}/g, '\n\n').replace(/\s+$/, '') + '\n';

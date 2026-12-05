@@ -13,12 +13,14 @@ const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 
 const ST = {
   lang: 'pl', step: 0, cat: null, avail: {}, version: '', outDir: '', defaultLogo: '',
-  parts: { display: 'ili9488', board: 'esp32s3_n16r8', audio: 'pcm5102a', touch: true, encoderCount: 0 },
+  parts: { style: 'wilma', display: 'ili9488', board: 'esp32s3_n16r8', audio: 'pcm5102a', touch: true, encoderCount: 0 },
   templateId: null, pinsFor: null, pins: {}, V: null,
   logo: { url: '', name: '', fit: 'contain', bg: 'black', color: '#101030' },
   ssid: '', wpass: '', busy: false, result: null
 };
 const IMGS = new Map();
+// podglądy ekranu, których nie ma (np. Kaseta), znikają zamiast pokazywać zepsuty obrazek
+document.addEventListener('error', e => { const el = e.target; if (el && el.tagName === 'IMG' && el.closest && el.closest('.screen')) el.style.display = 'none'; }, true);
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -56,7 +58,7 @@ async function refresh() {
 function selectTemplate(id, goStep) {
   const tpl = tplById(id); if (!tpl) return;
   const r = tpl.requires;
-  ST.parts.display = r.display; ST.parts.board = r.board; ST.parts.touch = !!r.touch; ST.parts.encoderCount = Number(r.encoderCount) || 0;
+  ST.parts.style = tpl.style || 'wilma'; ST.parts.display = r.display; ST.parts.board = r.board; ST.parts.touch = !!r.touch; ST.parts.encoderCount = Number(r.encoderCount) || 0;
   if (!(ST.cat.audio.find(x => x.id === ST.parts.audio) || {}).supported) ST.parts.audio = 'pcm5102a';
   ST.templateId = id; ST.pins = defaultPins(tpl); ST.pinsFor = id; ST.result = null;
   if (goStep !== undefined) ST.step = goStep;
@@ -69,6 +71,14 @@ function setPart(kind, id) {
   const P = ST.parts;
   if (kind === 'display') { P.display = id; if (!hasTouch(id) && P.touch) { P.touch = false; P.encoderCount = 1; } }
   if (kind === 'audio') P.audio = id;
+  if (kind === 'style') {
+    P.style = id;  // jeśli dotychczasowy ekran i sterowanie nie istnieją w tym wyglądzie, przejdź do pierwszego dostępnego wariantu
+    const fits = x => (x.style || 'wilma') === id && !x.soon && x.requires.display === P.display && !!x.requires.touch === !!P.touch && (Number(x.requires.encoderCount) || 0) === P.encoderCount;
+    if (!ST.cat.templates.some(fits)) {
+      const f = ST.cat.templates.find(x => (x.style || 'wilma') === id && !x.soon);
+      if (f) { P.display = f.requires.display; P.touch = !!f.requires.touch; P.encoderCount = Number(f.requires.encoderCount) || 0; }
+    }
+  }
   if (kind === 'ctl') {
     if (id === 'touch') { if (!hasTouch(P.display)) return; P.touch = true; P.encoderCount = 0; }
     else { P.touch = false; P.encoderCount = id === 'enc2' ? 2 : 1; }
@@ -182,8 +192,8 @@ function sidebar() {
 <div class="help">${t('app.help')}<div class="row"><span>${t('app.version', { v: esc(ST.version) })}</span><span class="langs" role="group" aria-label="${t('lang')}"><button class="${ST.lang === 'pl' ? 'on' : ''}" data-act="lang" data-arg="pl">PL</button><button class="${ST.lang === 'en' ? 'on' : ''}" data-act="lang" data-arg="en">EN</button></span></div></div></aside>`;
 }
 
-const PREV_FILE = { 'wilma40-enkoder-1': 'wilma40-enkoder', 'wilma40-st7796': 'wilma40-enkoder', 'wilma40-st7796-1': 'wilma40-enkoder', 'wilma40-ili9341-enc1': 'wilma40-ili9341', 'wilma40-ili9341-enc2': 'wilma40-ili9341' };
-const prev = id => `../assets/previews/${PREV_FILE[id] || id}.jpg`;
+const PREV_FILE = { 'retro-ili9488-enc': 'retro-ili9488', 'retro-ili9488-enc1': 'retro-ili9488', 'retro-st7796-1': 'retro-st7796', 'wilma40-enkoder-1': 'wilma40-enkoder', 'wilma40-st7796-1': 'wilma40-st7796', 'wilma40-ili9341-enc1': 'wilma40-ili9341', 'wilma40-ili9341-enc2': 'wilma40-ili9341' };
+const prev = id => `../assets/previews/${id.startsWith('kaseta-') ? 'kaseta' : (PREV_FILE[id] || id)}.jpg`;
 function mini(c, txt) {
   return `<div class="mini" style="border-color:${c}"><i style="background:${c}"></i><b style="color:${c}">${txt || '93.3'}</b><u style="background:${c}"></u></div>`;
 }
@@ -193,11 +203,14 @@ function tile(act, arg, sel, off, name, note, color, lock, artHtml) {
 }
 function ctlSummary() {
   const P = ST.parts;
+  const ct = curTpl();
+  if (P.touch && ct && ct.extraEncoders) return t('sum.touchenc');
   return P.touch ? t('sum.touch') : P.encoderCount === 2 ? t('sum.encoders') : P.encoderCount === 1 ? t('sum.encoder1') : t('sum.none');
 }
 
 function viewParts() {
   const P = ST.parts, V = ST.V, C = ST.cat;
+  const sty = (C.styles || []).map(s => tile('part', 'style:' + s.id, (P.style || 'wilma') === s.id, false, t('style.' + s.id), t('style.' + s.id + '.n'), s.color, false)).join('');
   const disp = C.displays.map(d => tile('part', 'display:' + d.id, P.display === d.id, false, t('disp.' + d.id), t('disp.' + d.id + '.n'), '#FF3D8B', false)).join('');
   const aud = C.audio.filter(x => x.supported).map(x => tile('part', 'audio:' + x.id, P.audio === x.id, false, t('audio.' + x.id), t('audio.' + x.id + '.n'), '#19D3F3', false)).join('');
   const noTouch = !hasTouch(P.display);
@@ -219,6 +232,7 @@ function viewParts() {
   right += `<div class="nav"><button class="btn primary" data-act="go" data-arg="1" ${ok ? '' : 'disabled'}>${t('btn.next')}</button></div>`;
   return `<h1 class="title">${t('s1.title')}</h1><p class="sub">${t('s1.sub')}</p>
 <div class="cols"><div class="grow">
+<div class="gtitle">${t('g.style')}</div><div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">${sty}</div>
 <div class="gtitle">${t('g.display')}</div><div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">${disp}</div>
 <div class="gtitle">${t('g.controls')}</div><div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">${ctl}</div>
 <div class="gtitle">${t('g.audio')}</div><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">${aud}</div>

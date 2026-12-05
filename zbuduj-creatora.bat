@@ -11,7 +11,7 @@ echo === 3/3 Instalator ===
 call npm run dist
 if errorlevel 1 goto blad
 echo.
-echo GOTOWE: dist\Radio Wilma Creator Setup 0.3.5.exe
+echo GOTOWE: instalator jest w folderze dist
 pause
 exit /b 0
 :blad

@@ -193,8 +193,8 @@
   "templates": [
     {
       "id": "wilma40-touch",
-      "source": "ILI9488/Radio_Wilma_4_0_Touch",
-      "sketch": "Radio_Wilma_4_0_Touch",
+      "source": "ILI9488/Radio_Wilma_Touch",
+      "sketch": "Radio_Wilma_Touch",
       "accent": "#FF3D8B",
       "family": "wilma",
       "requires": {
@@ -220,7 +220,7 @@
         "TP_CS"
       ],
       "files": {
-        "main": "Radio_Wilma_4_0_Touch.ino",
+        "main": "Radio_Wilma_Touch.ino",
         "touch": "TouchInput.h"
       },
       "logo": {
@@ -228,12 +228,13 @@
         "h": 320
       },
       "line": "w40",
-      "logoZ": true
+      "logoZ": true,
+      "style": "wilma"
     },
     {
       "id": "wilma40-enkoder-1",
-      "source": "ILI9488/Radio_Wilma_4_0_Enkoder",
-      "sketch": "Radio_Wilma_4_0_Enkoder",
+      "source": "ILI9488/Radio_Wilma_Enkoder",
+      "sketch": "Radio_Wilma_Enkoder",
       "accent": "#19D3F3",
       "family": "wilma",
       "requires": {
@@ -258,7 +259,7 @@
         "ENC_BTNB"
       ],
       "files": {
-        "main": "Radio_Wilma_4_0_Enkoder.ino"
+        "main": "Radio_Wilma_Enkoder.ino"
       },
       "logo": {
         "w": 480,
@@ -267,18 +268,19 @@
       "line": "w40",
       "patches": [
         {
-          "file": "Radio_Wilma_4_0_Enkoder.ino",
+          "file": "Radio_Wilma_Enkoder.ino",
           "find": "#define ENC_COUNT 2",
           "replace": "#define ENC_COUNT 1"
         }
       ],
       "dir": "wilma40-enkoder",
-      "logoZ": true
+      "logoZ": true,
+      "style": "wilma"
     },
     {
       "id": "wilma40-enkoder",
-      "source": "ILI9488/Radio_Wilma_4_0_Enkoder",
-      "sketch": "Radio_Wilma_4_0_Enkoder",
+      "source": "ILI9488/Radio_Wilma_Enkoder",
+      "sketch": "Radio_Wilma_Enkoder",
       "accent": "#19D3F3",
       "family": "wilma",
       "requires": {
@@ -306,19 +308,20 @@
         "ENC2_BTNB"
       ],
       "files": {
-        "main": "Radio_Wilma_4_0_Enkoder.ino"
+        "main": "Radio_Wilma_Enkoder.ino"
       },
       "logo": {
         "w": 480,
         "h": 320
       },
       "line": "w40",
-      "logoZ": true
+      "logoZ": true,
+      "style": "wilma"
     },
     {
       "id": "wilma40-st7796-1",
-      "source": "ILI9488/Radio_Wilma_4_0_Enkoder",
-      "sketch": "Radio_Wilma_4_0_Enkoder",
+      "source": "ILI9488/Radio_Wilma_Enkoder",
+      "sketch": "Radio_Wilma_Enkoder",
       "accent": "#7C5CFF",
       "family": "wilma",
       "requires": {
@@ -343,7 +346,7 @@
         "ENC_BTNB"
       ],
       "files": {
-        "main": "Radio_Wilma_4_0_Enkoder.ino"
+        "main": "Radio_Wilma_Enkoder.ino"
       },
       "logo": {
         "w": 480,
@@ -352,33 +355,34 @@
       "line": "w40",
       "patches": [
         {
-          "file": "Radio_Wilma_4_0_Enkoder.ino",
+          "file": "Radio_Wilma_Enkoder.ino",
           "find": "// ILI9488 (18-bit colour) as in the Radio Tomcio project.",
           "replace": "// ST7796 3.5\" 480x320 (Radio Wilma Creator: ST7796 configuration set by the Creator)."
         },
         {
-          "file": "Radio_Wilma_4_0_Enkoder.ino",
+          "file": "Radio_Wilma_Enkoder.ino",
           "find": "Arduino_GFX *display = new Arduino_ILI9488_18bit(displayBus, TFT_RST, 1);",
           "replace": "Arduino_GFX *display = new Arduino_ST7796(displayBus, TFT_RST, 1);"
         },
         {
-          "file": "Radio_Wilma_4_0_Enkoder.ino",
+          "file": "Radio_Wilma_Enkoder.ino",
           "find": "  if (!display->begin(TFT_SPI_HZ)) {",
           "replace": "  if (!display->begin()) {  // default SPI speed, as in the tested ST7796 sketch"
         },
         {
-          "file": "Radio_Wilma_4_0_Enkoder.ino",
+          "file": "Radio_Wilma_Enkoder.ino",
           "find": "#define ENC_COUNT 2",
           "replace": "#define ENC_COUNT 1"
         }
       ],
       "dir": "wilma40-enkoder",
-      "logoZ": true
+      "logoZ": true,
+      "style": "wilma"
     },
     {
       "id": "wilma40-st7796",
-      "source": "ILI9488/Radio_Wilma_4_0_Enkoder",
-      "sketch": "Radio_Wilma_4_0_Enkoder",
+      "source": "ILI9488/Radio_Wilma_Enkoder",
+      "sketch": "Radio_Wilma_Enkoder",
       "accent": "#7C5CFF",
       "family": "wilma",
       "requires": {
@@ -406,7 +410,7 @@
         "ENC2_BTNB"
       ],
       "files": {
-        "main": "Radio_Wilma_4_0_Enkoder.ino"
+        "main": "Radio_Wilma_Enkoder.ino"
       },
       "logo": {
         "w": 480,
@@ -415,23 +419,24 @@
       "line": "w40",
       "patches": [
         {
-          "file": "Radio_Wilma_4_0_Enkoder.ino",
+          "file": "Radio_Wilma_Enkoder.ino",
           "find": "// ILI9488 (18-bit colour) as in the Radio Tomcio project.",
           "replace": "// ST7796 3.5\" 480x320 (Radio Wilma Creator: ST7796 configuration set by the Creator)."
         },
         {
-          "file": "Radio_Wilma_4_0_Enkoder.ino",
+          "file": "Radio_Wilma_Enkoder.ino",
           "find": "Arduino_GFX *display = new Arduino_ILI9488_18bit(displayBus, TFT_RST, 1);",
           "replace": "Arduino_GFX *display = new Arduino_ST7796(displayBus, TFT_RST, 1);"
         },
         {
-          "file": "Radio_Wilma_4_0_Enkoder.ino",
+          "file": "Radio_Wilma_Enkoder.ino",
           "find": "  if (!display->begin(TFT_SPI_HZ)) {",
           "replace": "  if (!display->begin()) {  // default SPI speed, as in the tested ST7796 sketch"
         }
       ],
       "dir": "wilma40-enkoder",
-      "logoZ": true
+      "logoZ": true,
+      "style": "wilma"
     },
     {
       "id": "wilma40-ili9341",
@@ -470,7 +475,8 @@
         "h": 240
       },
       "line": "w40",
-      "logoZ": true
+      "logoZ": true,
+      "style": "wilma"
     },
     {
       "id": "wilma40-ili9341-enc1",
@@ -515,7 +521,8 @@
           "replace": "#define ENC_COUNT 1"
         }
       ],
-      "logoZ": true
+      "logoZ": true,
+      "style": "wilma"
     },
     {
       "id": "wilma40-ili9341-enc2",
@@ -556,10 +563,506 @@
       },
       "line": "w40",
       "dir": "wilma40-ili9341-enkoder",
-      "logoZ": true
+      "logoZ": true,
+      "style": "wilma"
+    },
+    {
+      "id": "retro-ili9488",
+      "source": "ILI9488 Retro Black/Radio_Wilma",
+      "sketch": "Radio_Wilma",
+      "accent": "#FF6A3D",
+      "family": "retro",
+      "style": "retro",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9488",
+        "touch": true,
+        "encoderCount": 0
+      },
+      "extraEncoders": 2,
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "TP_SCK",
+        "TP_MOSI",
+        "TP_MISO",
+        "TP_CS",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma.ino",
+        "touch": "TouchInput.h"
+      },
+      "logo": {
+        "w": 480,
+        "h": 320
+      },
+      "line": "retro"
+    },
+    {
+      "id": "retro-ili9488-enc",
+      "source": "ILI9488 Retro Black/Radio_Wilma",
+      "sketch": "Radio_Wilma",
+      "accent": "#FF6A3D",
+      "family": "retro",
+      "style": "retro",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9488",
+        "touch": false,
+        "encoderCount": 2
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma.ino"
+      },
+      "logo": {
+        "w": 480,
+        "h": 320
+      },
+      "line": "retro",
+      "dir": "retro-ili9488",
+      "overrides": {
+        "TouchInput.h": "stubs/TouchInput.notouch.h"
+      },
+      "noTouch": true
+    },
+    {
+      "id": "retro-st7796",
+      "source": "ST7796 Retro Black/Radio_Wilma",
+      "sketch": "Radio_Wilma",
+      "accent": "#FF6A3D",
+      "family": "retro",
+      "style": "retro",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "st7796",
+        "touch": false,
+        "encoderCount": 2
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma.ino"
+      },
+      "line": "retro"
+    },
+    {
+      "id": "retro-ili9488-enc1",
+      "source": "ILI9488 Retro Black/Radio_Wilma",
+      "sketch": "Radio_Wilma",
+      "accent": "#FF6A3D",
+      "family": "retro",
+      "style": "retro",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9488",
+        "touch": false,
+        "encoderCount": 1
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma.ino"
+      },
+      "logo": {
+        "w": 480,
+        "h": 320
+      },
+      "line": "retro",
+      "dir": "retro-ili9488",
+      "overrides": {
+        "TouchInput.h": "stubs/TouchInput.notouch.h"
+      },
+      "noTouch": true,
+      "patches": [
+        {
+          "file": "Radio_Wilma.ino",
+          "find": "#define ENC_COUNT 2  // <<< 1 or 2",
+          "replace": "#define ENC_COUNT 1  // <<< 1 or 2"
+        }
+      ]
+    },
+    {
+      "id": "retro-st7796-1",
+      "source": "ST7796 Retro Black/Radio_Wilma",
+      "sketch": "Radio_Wilma",
+      "accent": "#FF6A3D",
+      "family": "retro",
+      "style": "retro",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "st7796",
+        "touch": false,
+        "encoderCount": 1
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma.ino"
+      },
+      "line": "retro",
+      "patches": [
+        {
+          "file": "Radio_Wilma.ino",
+          "find": "#define ENC_COUNT 2  // <<< 1 or 2",
+          "replace": "#define ENC_COUNT 1  // <<< 1 or 2"
+        }
+      ],
+      "dir": "retro-st7796"
+    },
+    {
+      "id": "kaseta-ili9341-1",
+      "source": "Kaseta/Radio_Wilma_Kaseta",
+      "sketch": "Radio_Wilma_Kaseta",
+      "accent": "#F2A93B",
+      "family": "kaseta",
+      "style": "kaseta",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9341",
+        "touch": false,
+        "encoderCount": 1
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma_Kaseta.ino"
+      },
+      "dir": "kaseta",
+      "noWeather": true,
+      "line": "kaseta",
+      "patches": [
+        {
+          "file": "DisplayConfig.h",
+          "find": "#define DISPLAY_MODEL DISPLAY_ST7796",
+          "replace": "#define DISPLAY_MODEL DISPLAY_ILI9341"
+        }
+      ]
+    },
+    {
+      "id": "kaseta-ili9341-2",
+      "source": "Kaseta/Radio_Wilma_Kaseta",
+      "sketch": "Radio_Wilma_Kaseta",
+      "accent": "#F2A93B",
+      "family": "kaseta",
+      "style": "kaseta",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9341",
+        "touch": false,
+        "encoderCount": 2
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma_Kaseta.ino"
+      },
+      "dir": "kaseta",
+      "noWeather": true,
+      "line": "kaseta",
+      "patches": [
+        {
+          "file": "DisplayConfig.h",
+          "find": "#define DISPLAY_MODEL DISPLAY_ST7796",
+          "replace": "#define DISPLAY_MODEL DISPLAY_ILI9341"
+        },
+        {
+          "file": "DisplayConfig.h",
+          "find": "#define ENC_COUNT 1  // <<<",
+          "replace": "#define ENC_COUNT 2  // <<<"
+        }
+      ]
+    },
+    {
+      "id": "kaseta-st7796-1",
+      "source": "Kaseta/Radio_Wilma_Kaseta",
+      "sketch": "Radio_Wilma_Kaseta",
+      "accent": "#F2A93B",
+      "family": "kaseta",
+      "style": "kaseta",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "st7796",
+        "touch": false,
+        "encoderCount": 1
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma_Kaseta.ino"
+      },
+      "dir": "kaseta",
+      "noWeather": true,
+      "line": "kaseta"
+    },
+    {
+      "id": "kaseta-st7796-2",
+      "source": "Kaseta/Radio_Wilma_Kaseta",
+      "sketch": "Radio_Wilma_Kaseta",
+      "accent": "#F2A93B",
+      "family": "kaseta",
+      "style": "kaseta",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "st7796",
+        "touch": false,
+        "encoderCount": 2
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma_Kaseta.ino"
+      },
+      "dir": "kaseta",
+      "noWeather": true,
+      "line": "kaseta",
+      "patches": [
+        {
+          "file": "DisplayConfig.h",
+          "find": "#define ENC_COUNT 1  // <<<",
+          "replace": "#define ENC_COUNT 2  // <<<"
+        }
+      ]
+    },
+    {
+      "id": "kaseta-ili9488-1",
+      "source": "Kaseta/Radio_Wilma_Kaseta",
+      "sketch": "Radio_Wilma_Kaseta",
+      "accent": "#F2A93B",
+      "family": "kaseta",
+      "style": "kaseta",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9488",
+        "touch": false,
+        "encoderCount": 1
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma_Kaseta.ino"
+      },
+      "dir": "kaseta",
+      "noWeather": true,
+      "line": "kaseta",
+      "patches": [
+        {
+          "file": "DisplayConfig.h",
+          "find": "#define DISPLAY_MODEL DISPLAY_ST7796",
+          "replace": "#define DISPLAY_MODEL DISPLAY_ILI9488"
+        }
+      ]
+    },
+    {
+      "id": "kaseta-ili9488-2",
+      "source": "Kaseta/Radio_Wilma_Kaseta",
+      "sketch": "Radio_Wilma_Kaseta",
+      "accent": "#F2A93B",
+      "family": "kaseta",
+      "style": "kaseta",
+      "requires": {
+        "board": "esp32s3_n16r8",
+        "audioKind": "i2s",
+        "display": "ili9488",
+        "touch": false,
+        "encoderCount": 2
+      },
+      "pins": [
+        "TFT_SCK",
+        "TFT_MOSI",
+        "TFT_DC",
+        "TFT_CS",
+        "TFT_RST",
+        "BRIGHTNESS_PIN",
+        "I2S_BCLK",
+        "I2S_LRC",
+        "I2S_DOUT",
+        "ENC_BTNL",
+        "ENC_BTNR",
+        "ENC_BTNB",
+        "ENC2_BTNL",
+        "ENC2_BTNR",
+        "ENC2_BTNB"
+      ],
+      "files": {
+        "main": "Radio_Wilma_Kaseta.ino"
+      },
+      "dir": "kaseta",
+      "noWeather": true,
+      "line": "kaseta",
+      "patches": [
+        {
+          "file": "DisplayConfig.h",
+          "find": "#define DISPLAY_MODEL DISPLAY_ST7796",
+          "replace": "#define DISPLAY_MODEL DISPLAY_ILI9488"
+        },
+        {
+          "file": "DisplayConfig.h",
+          "find": "#define ENC_COUNT 1  // <<<",
+          "replace": "#define ENC_COUNT 2  // <<<"
+        }
+      ]
     }
   ],
   "links": {
     "site": "https://tkiedrowicz.pl"
-  }
+  },
+  "styles": [
+    {
+      "id": "wilma",
+      "color": "#FF3D8B"
+    },
+    {
+      "id": "retro",
+      "color": "#FF6A3D"
+    },
+    {
+      "id": "kaseta",
+      "color": "#F2A93B"
+    }
+  ]
 }

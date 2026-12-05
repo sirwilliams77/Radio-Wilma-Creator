@@ -2,11 +2,11 @@
 // Kopiuje szablony (szkice Arduino) do folderu templates/, żeby weszły do aplikacji.
 // Warianty współdzielące szkic (pole `dir` w catalog.json) dostają jedną kopię, a warianty
 // zapowiedziane (`soon`) nie mają jeszcze firmware i są pomijane.
-// Użycie:  node prepare-templates.js [folder WILMA4.0]
+// Użycie:  node prepare-templates.js [folder projektów]
 const fs = require('fs'), path = require('path');
 const { catalog, copyDir } = require('./generator');
 
-const srcRoot = process.argv[2] || 'D:\\WILMA4.0';
+const srcRoot = process.argv[2] || 'E:\\Radio Wilma';
 const outRoot = path.join(__dirname, 'templates');
 
 const dirSize = d => fs.readdirSync(d, { withFileTypes: true }).reduce((s, e) => s + (e.isDirectory() ? dirSize(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size), 0);
