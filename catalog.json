@@ -188,6 +188,20 @@
       "file": "touch",
       "def": 8,
       "dir": "out"
+    },
+    "IR_PIN": {
+      "group": "ir",
+      "file": "main",
+      "def": 1,
+      "dir": "in",
+      "optional": true
+    },
+    "AMP_PIN": {
+      "group": "amp",
+      "file": "main",
+      "def": -1,
+      "dir": "out",
+      "optional": true
     }
   },
   "templates": [
@@ -217,7 +231,9 @@
         "TP_SCK",
         "TP_MOSI",
         "TP_MISO",
-        "TP_CS"
+        "TP_CS",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma_Touch.ino",
@@ -256,7 +272,9 @@
         "I2S_DOUT",
         "ENC_BTNL",
         "ENC_BTNR",
-        "ENC_BTNB"
+        "ENC_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma_Enkoder.ino"
@@ -305,7 +323,9 @@
         "ENC_BTNB",
         "ENC2_BTNL",
         "ENC2_BTNR",
-        "ENC2_BTNB"
+        "ENC2_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma_Enkoder.ino"
@@ -343,7 +363,9 @@
         "I2S_DOUT",
         "ENC_BTNL",
         "ENC_BTNR",
-        "ENC_BTNB"
+        "ENC_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma_Enkoder.ino"
@@ -407,7 +429,9 @@
         "ENC_BTNB",
         "ENC2_BTNL",
         "ENC2_BTNR",
-        "ENC2_BTNB"
+        "ENC2_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma_Enkoder.ino"
@@ -464,7 +488,9 @@
         "TP_SCK",
         "TP_MOSI",
         "TP_MISO",
-        "TP_CS"
+        "TP_CS",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "ILI9341T.ino",
@@ -503,7 +529,9 @@
         "I2S_DOUT",
         "ENC_BTNL",
         "ENC_BTNR",
-        "ENC_BTNB"
+        "ENC_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "ILI9341T_Enkoder.ino"
@@ -552,7 +580,9 @@
         "ENC_BTNB",
         "ENC2_BTNL",
         "ENC2_BTNR",
-        "ENC2_BTNB"
+        "ENC2_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "ILI9341T_Enkoder.ino"
@@ -600,7 +630,9 @@
         "ENC_BTNB",
         "ENC2_BTNL",
         "ENC2_BTNR",
-        "ENC2_BTNB"
+        "ENC2_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma.ino",
@@ -641,7 +673,9 @@
         "ENC_BTNB",
         "ENC2_BTNL",
         "ENC2_BTNR",
-        "ENC2_BTNB"
+        "ENC2_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma.ino"
@@ -686,7 +720,9 @@
         "ENC_BTNB",
         "ENC2_BTNL",
         "ENC2_BTNR",
-        "ENC2_BTNB"
+        "ENC2_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma.ino"
@@ -719,7 +755,9 @@
         "I2S_DOUT",
         "ENC_BTNL",
         "ENC_BTNR",
-        "ENC_BTNB"
+        "ENC_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma.ino"
@@ -768,7 +806,9 @@
         "I2S_DOUT",
         "ENC_BTNL",
         "ENC_BTNR",
-        "ENC_BTNB"
+        "ENC_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma.ino"
@@ -809,7 +849,9 @@
         "I2S_DOUT",
         "ENC_BTNL",
         "ENC_BTNR",
-        "ENC_BTNB"
+        "ENC_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma_Kaseta.ino"
@@ -854,7 +896,9 @@
         "ENC_BTNB",
         "ENC2_BTNL",
         "ENC2_BTNR",
-        "ENC2_BTNB"
+        "ENC2_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma_Kaseta.ino"
@@ -901,7 +945,9 @@
         "I2S_DOUT",
         "ENC_BTNL",
         "ENC_BTNR",
-        "ENC_BTNB"
+        "ENC_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma_Kaseta.ino"
@@ -939,7 +985,9 @@
         "ENC_BTNB",
         "ENC2_BTNL",
         "ENC2_BTNR",
-        "ENC2_BTNB"
+        "ENC2_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma_Kaseta.ino"
@@ -981,7 +1029,9 @@
         "I2S_DOUT",
         "ENC_BTNL",
         "ENC_BTNR",
-        "ENC_BTNB"
+        "ENC_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma_Kaseta.ino"
@@ -1026,7 +1076,9 @@
         "ENC_BTNB",
         "ENC2_BTNL",
         "ENC2_BTNR",
-        "ENC2_BTNB"
+        "ENC2_BTNB",
+        "IR_PIN",
+      "AMP_PIN"
       ],
       "files": {
         "main": "Radio_Wilma_Kaseta.ino"

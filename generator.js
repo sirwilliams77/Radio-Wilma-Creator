@@ -153,7 +153,7 @@ function arduinoSettings(tpl) {
 // README.md generated for every sketch: facts come from the configuration, the author's own sections
 // (controls, web panel, screensaver, power, licences) are taken from the template README; old
 // "start logo", change-log, file-list and wiring sections are dropped because they no longer apply.
-const KEEP_SECTION = /^(Sterowanie|Wi-Fi i panel|Uwagi|Wygaszacz|Panel WWW|Wyszukiwanie stacji|Podgl[aą]d ekranu|Orientacja i (dotyk|ekran)|Zasilanie|Licencj|Bezpiecze[nń]stwo po[lł][aą]cze[nń])/i;
+const KEEP_SECTION = /^(Sterowanie|Pilot|Wzmacniacz|Wi-Fi i panel|Uwagi|Wygaszacz|Panel WWW|Wyszukiwanie stacji|Podgl[aą]d ekranu|Orientacja i (dotyk|ekran)|Zasilanie|Licencj|Bezpiecze[nń]stwo po[lł][aą]cze[nń])/i;
 // Szkic Retro bez dotyku: z opisu zostają tylko enkodery (usuwamy tabelę gestów, kalibrację i licencję biblioteki dotyku).
 function stripTouch(b) {
   b = b.replace(/\| Dotyk \| Efekt \|[\s\S]*?\n\n/, '');
@@ -264,6 +264,12 @@ function generate(cfg, templatesRoot, outRoot, logo) {
     const r = setDefine(doc.text, defName, Number((cfg.pins || {})[id]));
     doc.text = r.text; doc.dirty = doc.dirty || r.found;
     log.push({ file: doc.f, name: defName, value: Number(cfg.pins[id]), found: r.found });
+  }
+  if (tpl.pins.includes('AMP_PIN') && Number((cfg.pins || {}).AMP_PIN) >= 0) {  // wzmacniacz włączony: poziom aktywny
+    const doc = load(catalog.pinDefs.AMP_PIN.file);
+    const r = setDefine(doc.text, 'AMP_ACTIVE_LOW', cfg.ampLow ? 1 : 0);
+    doc.text = r.text; doc.dirty = doc.dirty || r.found;
+    log.push({ file: doc.f, name: 'AMP_ACTIVE_LOW', value: cfg.ampLow ? 1 : 0, found: r.found });
   }
   for (const k of Object.keys(cache)) if (cache[k].dirty) fs.writeFileSync(cache[k].fp, cache[k].text);
 

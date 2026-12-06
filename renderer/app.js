@@ -1,12 +1,14 @@
 'use strict';
 // Radio Wilma Creator: interfejs kreatora (4 kroki: zestaw, wygląd, połączenia, generowanie). Bez frameworków, HTML składany z szablonów.
-const GROUP_COLOR = { tft: '#FF3D8B', audio: '#19D3F3', touch: '#FFB020', enc1: '#7C5CFF', enc2: '#C084FC' };
-const GROUP_ORDER = ['tft', 'audio', 'touch', 'enc1', 'enc2'];
+const GROUP_COLOR = { tft: '#FF3D8B', audio: '#19D3F3', touch: '#FFB020', enc1: '#7C5CFF', enc2: '#C084FC', ir: '#2EE59D', amp: '#FF5A1F' };
+const GROUP_ORDER = ['tft', 'audio', 'touch', 'enc1', 'enc2', 'ir', 'amp'];
 const SIG = {
   TFT_SCK: 'SCK', TFT_MOSI: 'MOSI', TFT_DC: 'DC', TFT_CS: 'CS', TFT_RST: 'RST', BRIGHTNESS_PIN: 'PWM',
   I2S_BCLK: 'BCLK', I2S_LRC: 'LRC', I2S_DOUT: 'DIN',
   ENC_BTNL: 'S1', ENC_BTNR: 'S2', ENC_BTNB: 'KEY', ENC2_BTNL: 'S1', ENC2_BTNR: 'S2', ENC2_BTNB: 'KEY',
-  TP_SCK: 'T_CLK', TP_MOSI: 'T_DIN', TP_MISO: 'T_DO', TP_CS: 'T_CS'
+  TP_SCK: 'T_CLK', TP_MOSI: 'T_DIN', TP_MISO: 'T_DO', TP_CS: 'T_CS',
+  IR_PIN: 'OUT',
+  AMP_PIN: 'AMP'
 };
 const sigOf = id => { const tp = (typeof ST !== 'undefined' && ST.V && ST.V.template) ? ST.V.template : null; return (tp && tp.sigOverride && tp.sigOverride[id]) || SIG[id]; };
 const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0E0B1A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
@@ -30,7 +32,8 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { 
 
 function pinLabel(id) {
   if (!id || !ST.cat.pinDefs[id]) return String(id || '');
-  return `${t('pg.' + ST.cat.pinDefs[id].group)}: ${t('sig.' + sigOf(id))}`;
+  const g = ST.cat.pinDefs[id].group;
+  return `${t((g === 'amp' ? 'pgs.' : 'pg.') + g)}: ${t('sig.' + sigOf(id))}`;
 }
 function msg(m) {
   return t('m.' + m.id, { ...m, pin: pinLabel(m.pin), a: pinLabel(m.a), b: pinLabel(m.b), message: m.message || '' });
@@ -38,7 +41,7 @@ function msg(m) {
 
 /* ---------- logika ---------- */
 function cfg() {
-  return { ...ST.parts, templateId: ST.templateId, pins: ST.pins, wifiSsid: ST.ssid.trim(), wifiPass: ST.wpass, lang: ST.lang };
+  return { ...ST.parts, templateId: ST.templateId, pins: ST.pins, ampLow: !!ST.ampLow, wifiSsid: ST.ssid.trim(), wifiPass: ST.wpass, lang: ST.lang };
 }
 function defaultPins(tpl) { const p = {}; for (const id of tpl.pins) p[id] = (tpl.pinDefaults && tpl.pinDefaults[id] !== undefined) ? tpl.pinDefaults[id] : ST.cat.pinDefs[id].def; return p; }
 
@@ -284,7 +287,18 @@ function viewPins() {
   const tpl = curTpl(), V = ST.V;
   const bad = new Set(); V.errors.forEach(e => ['pin', 'a', 'b'].forEach(k => e[k] && bad.add(e[k])));
   const groups = GROUP_ORDER.filter(g => tpl.pins.some(id => ST.cat.pinDefs[id].group === g));
-  const cards = groups.map(g => `<div class="pcard"><h3><i style="background:${GROUP_COLOR[g]}"></i>${t('pg.' + g)}</h3>${tpl.pins.filter(id => ST.cat.pinDefs[id].group === g).map(id => {
+  const ampCard = () => {
+    const on = Number(ST.pins.AMP_PIN) >= 0, c = GROUP_COLOR.amp;
+    const mine = e => [e.pin, e.a, e.b].includes('AMP_PIN');
+    const ampNotes = V.errors.filter(mine).map(e => `<div class="note err" role="alert" style="margin-top:10px">${esc(msg(e))}</div>`).join('') + V.warnings.filter(mine).map(w => `<div class="note warn" style="margin-top:10px">${esc(msg(w))}</div>`).join('');
+    return `<div class="pcard" style="grid-column:1/-1;border:2px solid ${c};background:${c}14"><h3><i style="background:${c}"></i>${t('pg.amp')}</h3>
+<label style="display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer"><input type="checkbox" data-amp="on" ${on ? 'checked' : ''}> ${t('amp.enable')}</label>
+<div style="color:var(--mut);font-size:12.5px;margin:6px 0 10px">${t('amp.desc')}</div>
+${on ? `<div class="prow"><div>${t('sig.AMP')}<small>AMP_PIN</small></div><input class="pin ${bad.has('AMP_PIN') ? 'bad' : ''}" type="number" min="0" max="48" value="${ST.pins.AMP_PIN}" data-pin="AMP_PIN" aria-label="${esc(pinLabel('AMP_PIN'))}"></div>
+<label style="display:flex;gap:10px;align-items:center;margin-top:8px;cursor:pointer"><input type="checkbox" data-amp="low" ${ST.ampLow ? 'checked' : ''}> ${t('amp.low')}</label>
+${ampNotes}<div class="note warn" style="margin-top:10px">${t('amp.warn')}</div>` : ''}</div>`;
+  };
+  const cards = groups.map(g => g === 'amp' ? ampCard() : `<div class="pcard"><h3><i style="background:${GROUP_COLOR[g]}"></i>${t('pg.' + g)}</h3>${tpl.pins.filter(id => ST.cat.pinDefs[id].group === g).map(id => {
     const def = ST.cat.pinDefs[id], sig = t('sig.' + sigOf(id));
     return `<div class="prow"><div>${sig}<small>${id}${def.share && tpl.pins.some(o => o !== id && ST.cat.pinDefs[o].share === def.share) ? ' · ' + t('shared') : ''}</small></div><input class="pin ${bad.has(id) ? 'bad' : ''}" type="number" min="${def.optional ? -1 : 0}" max="48" value="${ST.pins[id]}" data-pin="${id}" aria-label="${esc(pinLabel(id))}"></div>`;
   }).join('')}</div>`).join('');
@@ -398,6 +412,7 @@ function wire() {
   });
   app.addEventListener('change', e => {
     const id = e.target.dataset && e.target.dataset.pin;
+    if (e.target.dataset && e.target.dataset.amp) { if (e.target.dataset.amp === 'on') ST.pins.AMP_PIN = e.target.checked ? 2 : -1; else ST.ampLow = e.target.checked; ST.result = null; return refresh(); }
     if (id) { const v = Number(e.target.value); ST.pins[id] = Number.isFinite(v) ? Math.trunc(v) : ST.pins[id]; ST.result = null; refresh(); }
   });
 }

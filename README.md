@@ -31,6 +31,8 @@ Przy jednym enkoderze kreator ustawia w szkicu `#define ENC_COUNT 1` i pomija pi
 
 Szkice mają panel WWW w nowym wyglądzie: trzy motywy do wyboru (Hi-fi w granacie, Miękki, Szkło), korektor tonów i odsłuch na komputerze. Szablony pochodzą z aktualnych folderów projektów, więc przed budową instalatora uruchom `npm run prepare-templates` (robi to `zbuduj-creatora.bat`).
 
+Od wersji 0.6.0 kreator obsługuje szkice w wersji 1.5.0: pilot na podczerwień (pin `IR_PIN`, domyślnie GPIO1, `-1` wyłącza) oraz opcjonalne sterowanie zasilaniem wzmacniacza lub przekaźnika głośników z funkcją czuwania. Wzmacniacz ma osobną, wyraźnie oznaczoną kartę w kroku „Połączenia”: jest **domyślnie wyłączony**, po zaznaczeniu używa GPIO2 (pin można zmienić, opcjonalnie z aktywnym stanem niskim), a konflikty pinów widać w samej karcie.
+
 Kompilacja i wgrywanie z poziomu kreatora jeszcze nie są zaimplementowane: otwórz wygenerowany szkic w Arduino IDE.
 
 ## Uruchomienie ze źródeł
