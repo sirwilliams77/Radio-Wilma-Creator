@@ -1,6 +1,6 @@
 {
   "name": "radio-wilma-creator",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Radio Wilma Creator: kreator szkiców Arduino dla Radio Wilma (ESP32-S3)",
   "main": "main.js",
   "author": "Sir Williams",

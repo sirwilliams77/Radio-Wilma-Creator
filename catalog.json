@@ -642,6 +642,7 @@
         "w": 480,
         "h": 320
       },
+      "logoZ": true,
       "line": "retro"
     },
     {
@@ -684,6 +685,7 @@
         "w": 480,
         "h": 320
       },
+      "logoZ": true,
       "line": "retro",
       "dir": "retro-ili9488",
       "overrides": {
@@ -766,6 +768,7 @@
         "w": 480,
         "h": 320
       },
+      "logoZ": true,
       "line": "retro",
       "dir": "retro-ili9488",
       "overrides": {

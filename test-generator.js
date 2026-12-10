@@ -126,7 +126,8 @@ ok('ILI9341 + enkodery: ekran ILI9341, bez dotyku, README bez kalibracji, folder
   const zlib = require('zlib');
   const mk = (w, h) => { const img = Buffer.alloc(w * h * 2); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) img.writeUInt16LE((((x >> 4) & 31) << 11) | (((y >> 3) & 63) << 5) | ((x + y) >> 6 & 31), (y * w + x) * 2); return img; };  // gładki gradient jak prawdziwe logo
   const LOGO_IDS = ['wilma40-touch', 'wilma40-enkoder-1', 'wilma40-enkoder', 'wilma40-st7796-1', 'wilma40-st7796', 'wilma40-ili9341', 'wilma40-ili9341-enc1', 'wilma40-ili9341-enc2'];
-  assert.deepStrictEqual(gen.catalog.templates.filter(x => x.logo && x.logoZ).map(x => x.id).sort(), [...LOGO_IDS].sort(), 'kazdy wariant z logo ma kompresje');
+  const RETRO_LOGO_IDS = ['retro-ili9488', 'retro-ili9488-enc', 'retro-ili9488-enc1'];  // Retro ILI9488: to samo skompresowane logo z mikrofonem (sprawdzane w grupie 7)
+  assert.deepStrictEqual(gen.catalog.templates.filter(x => x.logo && x.logoZ).map(x => x.id).sort(), [...LOGO_IDS, ...RETRO_LOGO_IDS].sort(), 'kazdy wariant z logo ma kompresje');
   for (const id of LOGO_IDS) {
     const t1 = gen.catalog.templates.find(x => x.id === id); assert(t1.logoZ, id + ' logoZ');
     const w = t1.logo.w, h = t1.logo.h, img = mk(w, h);
@@ -170,7 +171,8 @@ ok('katalog: domyślne piny przechodzą walidację, nic z usuniętych projektów
   const mk = (style, o) => { const c = { ...base(o), style }; return { ...c, pins: gen.defaultPins(gen.resolveTemplate(c).template) }; };
   let r = gen.generate(mk('retro', { display: 'ili9488', touch: true }), tpl, out, { w: 480, h: 320, rgb565: logoBuf });
   assert(read(r.dir, 'Radio_Wilma.ino').includes('Arduino_ILI9488_18bit') && read(r.dir, 'TouchInput.h').includes('#define TP_CS 8'));
-  assert(read(r.dir, 'StartLogo.cpp').includes('START_LOGO[480 * 320]') && path.basename(r.dir) === 'Radio_Wilma');
+  assert(read(r.dir, 'StartLogo.cpp').includes('START_LOGO_Z[]') && !read(r.dir, 'StartLogo.cpp').includes('START_LOGO[') && fs.existsSync(path.join(r.dir, 'Inflate.h')) && read(r.dir, 'Radio_Wilma.ino').includes('inflateRaw(START_LOGO_Z') && path.basename(r.dir) === 'Radio_Wilma');
+  assert(require('zlib').inflateRawSync(Buffer.from((read(r.dir, 'StartLogo.cpp').split('START_LOGO_Z[]')[1].split('};')[0].match(/0x[0-9A-F]{2}\b/g) || []).map(x => parseInt(x, 16)))).equals(logoBuf), 'Retro: rozpakowane logo = obraz wejsciowy');
   let rd = read(r.dir, 'README.md');
   assert(rd.includes('dotyk XPT2046 + 2 enkodery') && rd.includes('Retro ILI9488') && rd.includes('Pogoda'));
   // Retro ILI9488 bez dotyku: zaślepka TouchInput.h, bez pinów TP_ i biblioteki XPT2046, README bez opisu dotyku
@@ -178,7 +180,7 @@ ok('katalog: domyślne piny przechodzą walidację, nic z usuniętych projektów
   assert(!Object.keys(rc.pins).some(k => k.startsWith('TP_')) && rc.pins.ENC2_BTNL !== undefined);
   r = gen.generate({ ...rc, lang: 'pl' }, tpl, out, { w: 480, h: 320, rgb565: logoBuf });
   assert(read(r.dir, 'TouchInput.h').includes('BEZ DOTYKU') && !read(r.dir, 'TouchInput.h').includes('XPT2046_Touchscreen.h'));
-  assert(read(r.dir, 'Radio_Wilma.ino').includes('Arduino_ILI9488_18bit') && read(r.dir, 'StartLogo.cpp').includes('START_LOGO[480 * 320]'));
+  assert(read(r.dir, 'Radio_Wilma.ino').includes('Arduino_ILI9488_18bit') && read(r.dir, 'StartLogo.cpp').includes('START_LOGO_Z[]'));
   assert(r.libs.every(l => !/XPT2046/.test(l)) && r.log.every(l => l.found));
   rd = read(r.dir, 'README.md');
   assert(!/dotyk|dotknię|kalibracj|XPT2046|T_IRQ/i.test(rd) && rd.includes('| Enkoder | Efekt |'));
