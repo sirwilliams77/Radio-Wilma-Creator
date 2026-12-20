@@ -33,7 +33,9 @@ Szkice mają panel WWW w nowym wyglądzie: trzy motywy do wyboru (Hi-fi w granac
 
 Od wersji 0.6.0 kreator obsługuje szkice w wersji 1.5.0: pilot na podczerwień (pin `IR_PIN`, domyślnie GPIO1, `-1` wyłącza) oraz opcjonalne sterowanie zasilaniem wzmacniacza lub przekaźnika głośników z funkcją czuwania. Wzmacniacz ma osobną, wyraźnie oznaczoną kartę w kroku „Połączenia”: jest **domyślnie wyłączony**, po zaznaczeniu używa GPIO2 (pin można zmienić, opcjonalnie z aktywnym stanem niskim), a konflikty pinów widać w samej karcie.
 
-Od wersji 0.6.1 szablony pochodzą ze szkiców w wersji 1.6.0: po 6 sekundach bez tytułu od stacji ekran pokazuje „NA ANTENIE / Transmisja na żywo” (w panelu można zamiast tego wybrać puste pole), a pogodę można ustawić ze współrzędnych geograficznych (np. skopiowanych z Map Google) zamiast z nazwy miejscowości. Wariant Kaseta ma tylko ujednolicony numer 1.6.0, bez tych funkcji.
+Od wersji 0.6.1 szablony pochodzą ze szkiców w wersji 1.6.0: po 6 sekundach bez tytułu od stacji ekran pokazuje „NA ANTENIE / Transmisja na żywo” (w panelu można zamiast tego wybrać puste pole), a pogodę można ustawić ze współrzędnych geograficznych (np. skopiowanych z Map Google) zamiast z nazwy miejscowości. Wariant Kaseta miał wtedy tylko ujednolicony numer 1.6.0, bez tych funkcji.
+
+Od wersji 0.6.2 szablony pochodzą ze szkiców w wersji 1.6.1: odczyt strumienia działa w osobnym zadaniu (dźwięk nie zacina się przy rysowaniu ekranu, także przy 192 i 256 kb/s), wyszukiwarka stacji ma filtr (minimalny bitrate, tylko Polska), panel pokazuje diagnostykę płynności (Ustawienia → System), a czuwanie działa także bez sterowania wzmacniaczem. Wariant Kaseta ma te same zmiany poza pogodą.
 
 Kompilacja i wgrywanie z poziomu kreatora jeszcze nie są zaimplementowane: otwórz wygenerowany szkic w Arduino IDE.
 
