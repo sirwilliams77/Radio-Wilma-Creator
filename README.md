@@ -37,6 +37,10 @@ Od wersji 0.6.1 szablony pochodzą ze szkiców w wersji 1.6.0: po 6 sekundach be
 
 Od wersji 0.6.2 szablony pochodzą ze szkiców w wersji 1.6.1: odczyt strumienia działa w osobnym zadaniu (dźwięk nie zacina się przy rysowaniu ekranu, także przy 192 i 256 kb/s), wyszukiwarka stacji ma filtr (minimalny bitrate, tylko Polska), panel pokazuje diagnostykę płynności (Ustawienia → System), a czuwanie działa także bez sterowania wzmacniaczem. Wariant Kaseta ma te same zmiany poza pogodą.
 
+Od wersji 0.6.3 na kroku „Połączenia” błąd w pinach (np. pin zajęty przez USB albo użyty dwa razy) jest widoczny od razu: komunikat pojawia się pod polem, a na dole ekranu jest stały pasek z przyciskami „Wstecz” i „Dalej”, krótkim opisem błędu i przyciskiem „Pokaż błąd”. Wcześniej komunikat był na górze strony i przy dłuższym ekranie łatwo go było nie zauważyć, a przycisk „Dalej” był po prostu nieaktywny. Na kroku „Generuj” przy błędzie widać teraz jego przyczynę i przycisk powrotu do pinów.
+
+Od wersji 0.6.4 kreator sam sprawdza, czy na GitHubie jest nowsze wydanie (najwyżej raz na dobę, jednym zapytaniem o najnowsze wydanie projektu; nic o Tobie nie jest wysyłane). Gdy jest, u góry okna pojawia się pasek z przyciskami „Pobierz” (otwiera stronę wydania w przeglądarce) i „Później” (ukrywa pasek na dobę). Kreator niczego nie instaluje sam. Brak internetu nie przeszkadza: sprawdzanie po cichu się pomija, a generowanie szkiców działa tak samo. Sprawdzanie można wyłączyć polem „Sprawdzaj aktualizacje” w lewym dolnym rogu.
+
 Kompilacja i wgrywanie z poziomu kreatora jeszcze nie są zaimplementowane: otwórz wygenerowany szkic w Arduino IDE.
 
 ## Uruchomienie ze źródeł

@@ -7,13 +7,13 @@ const S3_STRAP = [0, 3, 45, 46];
 const S3_UART = { TX: 43, RX: 44 };
 
 /* uses: mapa gpio -> [{color, text}], bad: Set gpio, T: tłumaczenia {psram, usb, strap, usbPort, uartPort, boot, reset} */
-function boardSvg(uses, bad, T, small) {
+function boardSvg(uses, bad, T, small, rstUse) {  // rstUse: {color, text}, gdy RESET wyświetlacza jest podłączony do pinu RST/EN płytki
   const PITCH = 26, TOP = 66, BX = 208, BW = 214, W = 632, H = TOP + 22 * PITCH + 100;
   const pad = (side, i, v) => {
     const y = TOP + i * PITCH, x = side === 'L' ? BX + 12 : BX + BW - 12;
     const num = typeof v === 'number' ? v : (S3_UART[v] !== undefined ? S3_UART[v] : null);
     const power = v === '3V3' || v === '5V', gnd = v === 'G', rst = v === 'RST';
-    const use = num !== null ? (uses[num] || null) : null;
+    const use = num !== null ? (uses[num] || null) : (rst && rstUse ? [rstUse] : null);
     const nouse = num !== null && S3_NOUSE[num] !== undefined && !use;
     const strap = num !== null && S3_STRAP.includes(num);
     const isBad = num !== null && bad.has(num);
@@ -96,7 +96,7 @@ function displaySvg(info, wired, T) {  // info: {name, w, h, hdr, round}
     const y = TOP + i * PITCH, x = BX + 14, w = wired[sig];
     const power = sig === 'VCC', gnd = sig === 'GND';
     const col = power ? '#FF6B6B' : gnd ? '#9A9AB0' : (w ? w.color : null);
-    const label = power ? '3V3' : gnd ? 'GND' : (w ? 'GPIO ' + w.gpio : T.unused);
+    const label = power ? '3V3' : gnd ? 'GND' : (w ? 'GPIO ' + w.gpio : (sig === 'RESET' && T.rstFree ? T.rstFree : T.unused));
     s += `<g><title>${sig}: ${label}</title><circle cx="${x}" cy="${y}" r="9" fill="${col || '#1A1626'}" stroke="${col || '#3C3560'}" stroke-width="1.4"/>`;
     s += `<text x="${x + 16}" y="${y + 5}" font-size="13" font-weight="700" fill="${col ? '#E9E5FF' : '#6F6890'}" font-family="Consolas,monospace">${DISP_ALIAS[sig] ? DISP_ALIAS[sig].split(' ')[0] : sig}</text>`;
     const cw = Math.min(150, 20 + label.length * 8.1), cx = BX - 22 - cw;

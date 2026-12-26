@@ -101,7 +101,8 @@
       "group": "tft",
       "file": "main",
       "def": 14,
-      "dir": "out"
+      "dir": "out",
+      "optional": true
     },
     "BRIGHTNESS_PIN": {
       "group": "tft",

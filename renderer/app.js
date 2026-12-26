@@ -18,7 +18,8 @@ const ST = {
   parts: { style: 'wilma', display: 'ili9488', board: 'esp32s3_n16r8', audio: 'pcm5102a', touch: true, encoderCount: 0 },
   templateId: null, pinsFor: null, pins: {}, V: null,
   logo: { url: '', name: '', fit: 'contain', bg: 'black', color: '#101030' },
-  ssid: '', wpass: '', busy: false, result: null
+  ssid: '', wpass: '', busy: false, result: null,
+  upd: null, updOn: true
 };
 const IMGS = new Map();
 // podglądy ekranu, których nie ma (np. Kaseta), znikają zamiast pokazywać zepsuty obrazek
@@ -192,7 +193,7 @@ function sidebar() {
   }).join('');
   return `<aside class="side"><div class="brand"><img src="../assets/appicon.png" alt=""><b>RADIO WILMA<br><span>CREATOR</span></b></div>
 <nav class="steps">${steps}</nav>
-<div class="help">${t('app.help')}<div class="row"><span>${t('app.version', { v: esc(ST.version) })}</span><span class="langs" role="group" aria-label="${t('lang')}"><button class="${ST.lang === 'pl' ? 'on' : ''}" data-act="lang" data-arg="pl">PL</button><button class="${ST.lang === 'en' ? 'on' : ''}" data-act="lang" data-arg="en">EN</button></span></div></div></aside>`;
+<div class="help">${t('app.help')}<div class="row"><span>${t('app.version', { v: esc(ST.version) })}</span><span class="langs" role="group" aria-label="${t('lang')}"><button class="${ST.lang === 'pl' ? 'on' : ''}" data-act="lang" data-arg="pl">PL</button><button class="${ST.lang === 'en' ? 'on' : ''}" data-act="lang" data-arg="en">EN</button></span></div><label class="updchk"><input type="checkbox" data-upd="on" ${ST.updOn ? 'checked' : ''}> ${t('upd.chk')}</label></div></aside>`;
 }
 
 const PREV_FILE = { 'retro-ili9488-enc': 'retro-ili9488', 'retro-ili9488-enc1': 'retro-ili9488', 'retro-st7796-1': 'retro-st7796', 'wilma40-enkoder-1': 'wilma40-enkoder', 'wilma40-st7796-1': 'wilma40-st7796', 'wilma40-ili9341-enc1': 'wilma40-ili9341', 'wilma40-ili9341-enc2': 'wilma40-ili9341' };
@@ -275,11 +276,13 @@ function boardBox(tpl, bad) {
     if (bad.has(id)) badG.add(n);
   });
   ST.V.errors.forEach(e => { if (e.gpio !== undefined) badG.add(Number(e.gpio)); });
-  const T = { strap: t('brd.strap'), reset: t('brd.reset'), boot: t('brd.boot'), uartPort: t('brd.uart'), usbPort: t('brd.usb'), unused: t('brd.unused') };
+  const rstEn = tpl.pins.includes('TFT_RST') && Number(ST.pins.TFT_RST) === -1;  // RESET ekranu do pinu RST/EN płytki
+  const rstUse = rstEn ? { color: GROUP_COLOR.tft, text: t('pgs.tft') + ' · RESET' } : null;
+  const T = { strap: t('brd.strap'), reset: t('brd.reset'), boot: t('brd.boot'), uartPort: t('brd.uart'), usbPort: t('brd.usb'), unused: t('brd.unused'), rstFree: t('brd.rstfree') };
   const d = ST.cat.displays.find(x => x.id === ST.parts.display);
   const dinfo = { name: d.id.toUpperCase(), w: d.w, h: d.h, round: false, hdr: d.id === 'st7796' ? DISP_HDR9 : DISP_HDR14 };
   const hasBoard = ST.parts.board === 'esp32s3_n16r8';
-  const left = hasBoard ? `<div class="drw brd"><h3>${t('brd.title')}</h3>${boardSvg(uses, badG, T, false)}</div>` : '';
+  const left = hasBoard ? `<div class="drw brd"><h3>${t('brd.title')}</h3>${boardSvg(uses, badG, T, false, rstUse)}</div>` : '';
   return `<div class="box" style="margin-top:22px"><div style="color:var(--mut);font-size:13px;margin-bottom:12px">${t('brd.note')}</div><div class="drawings">${left}<div class="drw disp"><h3>${t('brd.disp', { n: dinfo.name })}</h3>${displaySvg(dinfo, wired, T)}<div style="color:var(--mut);font-size:12px;margin-top:6px">${t('brd.dispnote')}</div></div></div></div>`;
 }
 
@@ -298,18 +301,24 @@ ${on ? `<div class="prow"><div>${t('sig.AMP')}<small>AMP_PIN</small></div><input
 <label style="display:flex;gap:10px;align-items:center;margin-top:8px;cursor:pointer"><input type="checkbox" data-amp="low" ${ST.ampLow ? 'checked' : ''}> ${t('amp.low')}</label>
 ${ampNotes}<div class="note warn" style="margin-top:10px">${t('amp.warn')}</div>` : ''}</div>`;
   };
+  const fieldErrs = id => V.errors.filter(e => [e.pin, e.a, e.b].includes(id)).map(e => `<div class="pmsg" role="alert">${esc(msg(e))}</div>`).join('');
   const cards = groups.map(g => g === 'amp' ? ampCard() : `<div class="pcard"><h3><i style="background:${GROUP_COLOR[g]}"></i>${t('pg.' + g)}</h3>${tpl.pins.filter(id => ST.cat.pinDefs[id].group === g).map(id => {
     const def = ST.cat.pinDefs[id], sig = t('sig.' + sigOf(id));
-    return `<div class="prow"><div>${sig}<small>${id}${def.share && tpl.pins.some(o => o !== id && ST.cat.pinDefs[o].share === def.share) ? ' · ' + t('shared') : ''}</small></div><input class="pin ${bad.has(id) ? 'bad' : ''}" type="number" min="${def.optional ? -1 : 0}" max="48" value="${ST.pins[id]}" data-pin="${id}" aria-label="${esc(pinLabel(id))}"></div>`;
+    return `<div class="prow"><div>${sig}<small>${id}${def.share && tpl.pins.some(o => o !== id && ST.cat.pinDefs[o].share === def.share) ? ' · ' + t('shared') : ''}${id === 'TFT_RST' ? ' · ' + t('rst.hint') : ''}</small></div><input class="pin ${bad.has(id) ? 'bad' : ''}" type="number" min="${def.optional ? -1 : 0}" max="48" value="${ST.pins[id]}" data-pin="${id}" aria-label="${esc(pinLabel(id))}"></div>${fieldErrs(id)}`;
   }).join('')}</div>`).join('');
   const rows = tpl.pins.filter(id => ST.pins[id] >= 0).map(id => ({ id, n: Number(ST.pins[id]) })).sort((a, b) => a.n - b.n)
     .map(r => `<tr><td>GPIO ${r.n}</td><td><i style="background:${GROUP_COLOR[ST.cat.pinDefs[r.id].group]}"></i>${esc(pinLabel(r.id))}</td></tr>`).join('');
+  const rstRow = (tpl.pins.includes('TFT_RST') && Number(ST.pins.TFT_RST) === -1) ? `<tr><td>RST (EN)</td><td><i style="background:${GROUP_COLOR.tft}"></i>${esc(pinLabel('TFT_RST'))}</td></tr>` : '';
   const notes = V.errors.map(e => `<div class="note err">${esc(msg(e))}</div>`).join('') + V.warnings.map(w => `<div class="note warn">${esc(msg(w))}</div>`).join('');
+  const nErr = V.errors.length, nWarn = V.warnings.length;
+  const status = nErr ? `<div class="st err" role="alert">${esc(t('pbar.err', { n: nErr, first: msg(V.errors[0]) }))}</div>`
+    : `<div class="st ok">${nWarn ? t('pbar.okw', { n: nWarn }) : t('pbar.ok')}</div>`;
+  const bar = `<div class="pbar"><button class="btn" data-act="go" data-arg="1">${t('btn.back')}</button>${status}${nErr ? `<button class="btn" data-act="showerr">${t('pbar.show')}</button>` : ''}<button class="btn primary ${nErr ? 'blocked' : ''}" data-act="${nErr ? 'showerr' : 'go'}" ${nErr ? 'aria-disabled="true"' : 'data-arg="3"'}>${t('btn.next')}</button></div>`;
   return `<h1 class="title">${t('s3.title')}</h1><p class="sub">${t('s3.sub')}</p>
 <div class="cols"><div class="grow"><div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">${notes}</div><div class="pgrid">${cards}</div>
 <div style="margin-top:18px"><button class="btn small" data-act="resetpins">${t('s3.reset')}</button></div></div>
-<div class="map"><div class="box"><h3>${t('s3.map')}</h3><div style="color:var(--mut);font-size:12.5px">${t('s3.mapn')}</div><table>${rows}</table></div>
-<div class="nav" style="margin-top:14px"><button class="btn" data-act="go" data-arg="1">${t('btn.back')}</button><button class="btn primary" data-act="go" data-arg="3" ${V.errors.length ? 'disabled' : ''}>${t('btn.next')}</button></div></div></div>${boardBox(tpl, bad)}`;
+<div class="map"><div class="box"><h3>${t('s3.map')}</h3><div style="color:var(--mut);font-size:12.5px">${t('s3.mapn')}</div><table>${rstRow}${rows}</table></div>
+</div></div>${boardBox(tpl, bad)}${bar}`;
 }
 
 function stepRow(state, title, sub) {
@@ -342,6 +351,7 @@ ${miss.length ? `<div class="note warn">${esc(t('res.warnDef', { l: miss.join(',
   const panel = `<div class="panelbox">
 <div><b>${t('out.title')}</b><div class="outrow" style="margin-top:8px"><code>${esc(ST.outDir)}</code><button class="btn small" data-act="pickout">${t('out.pick')}</button></div></div>
 <details><summary>${t('wifi.title')}</summary><div class="row" style="margin-top:12px"><label class="field">${t('wifi.ssid')}<input id="ssid" value="${esc(ST.ssid)}" autocomplete="off"></label><label class="field">${t('wifi.pass')}<input id="wpass" type="password" value="${esc(ST.wpass)}" autocomplete="off"></label></div><div style="color:var(--mut);font-size:12.5px;margin-top:10px">${t('wifi.warn')}</div></details>
+${V.errors.length ? `<div class="note err" role="alert">${esc(t('gen.blocked', { first: msg(V.errors[0]) }))}<div style="margin-top:8px"><button class="btn small" data-act="go" data-arg="2">${t('gen.fix')}</button></div></div>` : ''}
 <button class="btn primary" style="height:56px;font-size:17px" data-act="generate" ${busy || V.errors.length ? 'disabled' : ''}>${busy ? t('go.busy') : t('go')}</button>
 <button class="btn" disabled>${t('go.upload')} · ${t('go.soon')}</button>
 <div class="result" style="display:flex;flex-direction:column;gap:10px">${res}</div>
@@ -355,7 +365,7 @@ function render() {
   let body = '';
   try { body = ST.cat ? views[ST.step]() : ''; } catch (e) { body = `<div class="note err">UI error: ${esc(e.message)}</div>`; if (typeof console !== 'undefined') console.error(e); }
   const prevScroll = (document.querySelector && document.querySelector('.main')) ? document.querySelector('.main').scrollTop : 0;
-  $('app').innerHTML = sidebar() + `<main class="main">${body}</main>`;
+  $('app').innerHTML = sidebar() + `<main class="main">${updBar()}${body}</main>`;
   const m = document.querySelector('.main'); if (m && ST.step === prevStep) m.scrollTop = prevScroll;
   prevStep = ST.step;
   afterRender();
@@ -372,6 +382,31 @@ function afterRender() {
   }
 }
 
+/* ---------- sprawdzanie nowszej wersji (GitHub) ---------- */
+const DAY_MS = 864e5;
+function verParts(v) { const m = /^v?(\d+)\.(\d+)\.(\d+)/.exec(String(v || '')); return m ? [+m[1], +m[2], +m[3]] : null; }
+function verNewer(a, b) { const x = verParts(a), y = verParts(b); if (!x || !y) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; }
+function updBar() {
+  if (!ST.updOn || !ST.upd) return '';
+  return `<div class="updbar" role="status"><span>${t('upd.msg', { v: esc(ST.upd.latest) })}</span><button class="btn small" data-act="updopen">${t('upd.get')}</button><button class="btn small" data-act="updlater">${t('upd.later')}</button></div>`;
+}
+// Pytamy GitHub najwyżej raz na dobę; wynik pamiętamy, żeby pasek był widoczny także przy kolejnych startach.
+async function checkUpdates() {
+  ST.upd = null;
+  if (!ST.updOn) return;
+  const now = Date.now(), last = Number(store.get('rwc.updAt')) || 0;
+  let latest = store.get('rwc.updLatest'), url = store.get('rwc.updUrl');
+  if (now - last > DAY_MS || now < last) {
+    let r = null; try { r = await window.rwc.checkUpdate(); } catch (e) { r = null; }
+    if (r && r.ok) { latest = r.latest; url = r.url; store.set('rwc.updAt', String(now)); store.set('rwc.updLatest', latest); store.set('rwc.updUrl', url); }
+  }
+  const hidden = store.get('rwc.updSnoozeV') === latest && now < (Number(store.get('rwc.updSnooze')) || 0);
+  if (latest && verNewer(latest, ST.version) && !hidden) ST.upd = { latest, url: url || '' };
+}
+function checkUpdatesLater() {
+  checkUpdates().then(() => { const a = document.activeElement; if (!a || a === document.body) render(); }).catch(() => {});  // nie przerysowuj, gdy ktoś właśnie pisze
+}
+
 /* ---------- zdarzenia ---------- */
 async function onAct(el) {
   const act = el.dataset.act, arg = el.dataset.arg;
@@ -383,6 +418,13 @@ async function onAct(el) {
     case 'bg': ST.logo.bg = arg; return render();
     case 'pick': { const r = await window.rwc.pickImage(t('logo.drop')); if (!r) return; if (r.error) { ST.logoMsg = t('logo.err.big', { mb: ((r.size || 0) / 1048576).toFixed(0), max: LOGO_MAX_MB }); return render(); } if (r.url) await acceptLogo(r.url, r.name, r.size || 0); return; }
     case 'defaultLogo': ST.logo.url = ST.defaultLogo; ST.logo.name = 'Radio Wilma'; ST.logoMsg = ''; return render();
+    case 'updopen': if (ST.upd && ST.upd.url) window.rwc.openExternal(ST.upd.url); return;
+    case 'updlater': if (ST.upd) { store.set('rwc.updSnoozeV', ST.upd.latest); store.set('rwc.updSnooze', String(Date.now() + DAY_MS)); ST.upd = null; render(); } return;
+    case 'showerr': {
+      const el = document.querySelector('.pin.bad') || document.querySelector('.note.err');
+      if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (el.focus && el.tagName === 'INPUT') { el.focus({ preventScroll: true }); if (el.select) el.select(); } }
+      return;
+    }
     case 'resetpins': ST.pins = defaultPins(curTpl()); return refresh();
     case 'pickout': { const d = await window.rwc.pickDir(t('out.title')); if (d) { ST.outDir = d; store.set('rwc.out', d); render(); } return; }
     case 'openino': return window.rwc.openPath(ST.result.ino);
@@ -411,6 +453,11 @@ function wire() {
     if (e.target.id === 'bgcolor') { ST.logo.color = e.target.value; paintPreview(); }
   });
   app.addEventListener('change', e => {
+    if (e.target.dataset && e.target.dataset.upd) {
+      ST.updOn = !!e.target.checked; store.set('rwc.upd', ST.updOn ? '1' : '0');
+      if (ST.updOn) { store.set('rwc.updAt', '0'); checkUpdatesLater(); } else { ST.upd = null; render(); }
+      return;
+    }
     const id = e.target.dataset && e.target.dataset.pin;
     if (e.target.dataset && e.target.dataset.amp) { if (e.target.dataset.amp === 'on') ST.pins.AMP_PIN = e.target.checked ? 2 : -1; else ST.ampLow = e.target.checked; ST.result = null; return refresh(); }
     if (id) { const v = Number(e.target.value); ST.pins[id] = Number.isFinite(v) ? Math.trunc(v) : ST.pins[id]; ST.result = null; refresh(); }
@@ -425,7 +472,9 @@ async function boot() {
   init.available.forEach(a => { ST.avail[a.id] = a.ok; });
   const l = store.get('rwc.lang') || ((navigator.language || 'pl').toLowerCase().startsWith('pl') ? 'pl' : 'en');
   ST.lang = l; setLang(l); document.documentElement.lang = l;
+  ST.updOn = store.get('rwc.upd') !== '0';
   wire();
   await refresh();
+  checkUpdatesLater();
 }
 if (typeof window !== 'undefined' && window.rwc) boot();

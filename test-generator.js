@@ -85,6 +85,15 @@ ok('ILI9488 + dotyk: piny w .ino i TouchInput.h, README, LICENSE, folder = nazwa
 r = gen.generate(touch, tpl, out, null);
 assert(path.basename(path.dirname(r.dir)) === 'Radio_Wilma_Touch_2');
 ok('drugie generowanie nie nadpisuje');
+// RST wyświetlacza może być -1 (reset na stałe do 3V3 lub EN): walidacja przepuszcza, szkic dostaje #define TFT_RST -1
+{
+  const c = withPins(base({ display: 'ili9488', touch: true })); c.pins.TFT_RST = -1;
+  assert.deepStrictEqual(gen.validate(c).errors, []);
+  assert(gen.validate({ ...c, pins: { ...c.pins, TFT_SCK: -1 } }).errors.some(e => e.id === 'gpio_range'));  // inne piny nadal wymagane
+  const rr = gen.generate(c, tpl, out, null);
+  assert(/^#define TFT_RST -1$/m.test(read(rr.dir, 'Radio_Wilma_Touch.ino')));
+}
+ok('TFT_RST = -1: walidacja przepuszcza, #define w szkicu, pozostałe piny nadal wymagane');
 
 // 4. szkic Enkoder: ENC_COUNT 1 / 2, ekran, README
 const gens = {};
@@ -212,4 +221,30 @@ ok('katalog: domyślne piny przechodzą walidację, nic z usuniętych projektów
   assert(/^#define I2S_DOUT 38$/m.test(read(r.dir, 'Radio_Wilma_Kaseta.ino')));
 }
 ok('Retro (ILI9488 dotyk + 2 enkodery, ST7796) i Kaseta (3 ekrany × 1–2 enkodery): łatki, piny, README');
-console.log('\nWSZYSTKO OK:', n, 'grup testów');
+// 8. sprawdzanie nowszej wersji: porównanie numerów, odporność na złe odpowiedzi, pakowanie updater.js
+(async () => {
+  const upd = require('./updater');
+  assert.deepStrictEqual(upd.parseVersion('v0.6.4'), [0, 6, 4]);
+  assert.strictEqual(upd.parseVersion('latest'), null);
+  assert(upd.isNewer('0.6.4', '0.6.3') && upd.isNewer('v0.7.0', '0.6.9') && upd.isNewer('1.0.0', '0.99.99') && upd.isNewer('0.10.0', '0.9.9'));
+  assert(!upd.isNewer('0.6.3', '0.6.3') && !upd.isNewer('0.6.2', '0.6.3'));
+  assert(!upd.isNewer('x', '0.6.3') && !upd.isNewer('0.6.4', 'x'));
+  const rel = (tag, url) => async () => ({ status: 200, body: JSON.stringify({ tag_name: tag, html_url: url }) });
+  const good = 'https://github.com/sirwilliams77/Radio-Wilma-Creator/releases/tag/v0.6.4';
+  assert.deepStrictEqual(await upd.checkLatest('0.6.3', rel('v0.6.4', good)), { ok: true, latest: '0.6.4', url: good, newer: true });
+  assert.strictEqual((await upd.checkLatest('0.6.4', rel('v0.6.4', good))).newer, false);
+  assert.strictEqual((await upd.checkLatest('0.7.0', rel('v0.6.4', good))).newer, false);
+  assert.strictEqual((await upd.checkLatest('0.6.3', rel('v0.6.4', 'https://evil.example/x'))).url, upd.PAGE_PREFIX + '/latest');  // obcy adres jest zastępowany stroną wydań
+  for (const bad of [async () => ({ status: 404, body: '{}' }), async () => ({ status: 200, body: 'nie json' }), rel('nightly', good), async () => { throw new Error('offline'); }, async () => null])
+    assert.deepStrictEqual(await upd.checkLatest('0.6.3', bad), { ok: false });
+  // każdy plik wczytywany przez require('./...') w main.js i preload.js musi trafić do instalatora
+  const pkg = JSON.parse(read(__dirname, 'package.json'));
+  for (const f of ['main.js', 'preload.js']) for (const m of read(__dirname, f).matchAll(/require\('\.\/([\w.-]+)'\)/g)) {
+    const need = fs.existsSync(path.join(__dirname, m[1])) ? m[1] : m[1] + '.js';
+    assert(pkg.build.files.includes(need), 'brak w build.files: ' + need);
+  }
+  assert(/data-act="updopen"/.test(read(__dirname, 'renderer/app.js')) && /"upd\.msg"/.test(read(__dirname, 'renderer/i18n.js')));
+})().then(() => {
+  ok('sprawdzanie wersji: porównanie, zły JSON / 404 / brak sieci / obcy adres, updater.js w build.files');
+  console.log('\nWSZYSTKO OK:', n, 'grup testów');
+}).catch(e => { console.error(e); process.exit(1); });

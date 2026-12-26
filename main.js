@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const gen = require('./generator');
+const upd = require('./updater');
 
 const TEMPLATES = path.join(__dirname, 'templates');
 
@@ -62,5 +63,9 @@ ipcMain.handle('generate', (_e, cfg, outDir, logo) => {
 ipcMain.handle('openPath', (_e, p) => shell.openPath(p));
 ipcMain.handle('showItem', (_e, p) => shell.showItemInFolder(p));
 ipcMain.handle('openExternal', (_e, url) => {
-  if (typeof url === 'string' && url.startsWith('https://tkiedrowicz.pl')) return shell.openExternal(url);
+  if (typeof url !== 'string') return;
+  const own = url === 'https://tkiedrowicz.pl' || url.startsWith('https://tkiedrowicz.pl/');
+  const release = url === upd.PAGE_PREFIX || url.startsWith(upd.PAGE_PREFIX + '/');  // strona wydań tego projektu na GitHubie
+  if (own || release) return shell.openExternal(url);
 });
+ipcMain.handle('checkUpdate', () => upd.checkLatest(app.getVersion()));

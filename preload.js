@@ -9,5 +9,6 @@ contextBridge.exposeInMainWorld('rwc', {
   generate: (c, o, l) => call('generate', c, o, l),
   openPath: p => call('openPath', p),
   showItem: p => call('showItem', p),
-  openExternal: u => call('openExternal', u)
+  openExternal: u => call('openExternal', u),
+  checkUpdate: () => call('checkUpdate')
 });

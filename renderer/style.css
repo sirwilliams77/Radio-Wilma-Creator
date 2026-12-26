@@ -159,3 +159,12 @@ summary{cursor:pointer;font-weight:600}
 .drw.brd{flex:0 1 500px;max-width:500px}
 .drw.disp{flex:1 1 440px;max-width:600px}
 .drw h3{font-size:16px;margin:0 0 8px}
+.pmsg{font-size:12.5px;line-height:1.45;color:#FFB4B4;background:#2E1116;border:1px solid var(--red);border-radius:10px;padding:7px 10px}
+.pbar{position:sticky;bottom:-40px;z-index:5;margin:26px -40px -40px;padding:14px 40px;background:rgba(14,11,26,.97);border-top:1px solid var(--line);display:flex;align-items:center;gap:14px}
+.pbar .st{flex:1;min-width:0;font-size:13.5px;line-height:1.4}
+.pbar .st.err{color:#FFB4B4}.pbar .st.ok{color:#9fe3b3}
+.pbar .btn{flex:none;min-width:130px}
+.btn.blocked{opacity:.55}
+.updbar{display:flex;align-items:center;gap:12px;margin:0 0 22px;padding:10px 14px;border-radius:14px;background:#10283A;border:1px solid var(--cyan);color:#CFF3FF;font-size:13.5px}
+.updbar span{flex:1;min-width:0}
+.updchk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;font-weight:500;color:var(--mut);cursor:pointer}
