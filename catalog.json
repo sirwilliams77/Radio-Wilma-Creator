@@ -389,11 +389,6 @@
         },
         {
           "file": "Radio_Wilma_Enkoder.ino",
-          "find": "  if (!display->begin(TFT_SPI_HZ)) {",
-          "replace": "  if (!display->begin()) {  // default SPI speed, as in the tested ST7796 sketch"
-        },
-        {
-          "file": "Radio_Wilma_Enkoder.ino",
           "find": "#define ENC_COUNT 2",
           "replace": "#define ENC_COUNT 1"
         }
@@ -452,11 +447,6 @@
           "file": "Radio_Wilma_Enkoder.ino",
           "find": "Arduino_GFX *display = new Arduino_ILI9488_18bit(displayBus, TFT_RST, 1);",
           "replace": "Arduino_GFX *display = new Arduino_ST7796(displayBus, TFT_RST, 1);"
-        },
-        {
-          "file": "Radio_Wilma_Enkoder.ino",
-          "find": "  if (!display->begin(TFT_SPI_HZ)) {",
-          "replace": "  if (!display->begin()) {  // default SPI speed, as in the tested ST7796 sketch"
         }
       ],
       "dir": "wilma40-enkoder",

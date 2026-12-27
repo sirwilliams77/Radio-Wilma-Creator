@@ -221,7 +221,22 @@ ok('katalog: domyślne piny przechodzą walidację, nic z usuniętych projektów
   assert(/^#define I2S_DOUT 38$/m.test(read(r.dir, 'Radio_Wilma_Kaseta.ino')));
 }
 ok('Retro (ILI9488 dotyk + 2 enkodery, ST7796) i Kaseta (3 ekrany × 1–2 enkodery): łatki, piny, README');
-// 8. sprawdzanie nowszej wersji: porównanie numerów, odporność na złe odpowiedzi, pakowanie updater.js
+// 8. Wilma ST7796: jawna prędkość SPI (bez niej część modułów daje biały ekran); inne ekrany bez zmian; brak pola „odwrócone kolory” (jest przełącznik w panelu WWW)
+{
+  const c1 = { ...withPins(base({ display: 'st7796', encoderCount: 2 })), lang: 'pl' };
+  const r1 = gen.generate(c1, tpl, out, null);
+  const ino1 = read(r1.dir, 'Radio_Wilma_Enkoder.ino');
+  assert(ino1.includes('display->begin(TFT_SPI_HZ)') && !ino1.includes('display->begin()'), 'Wilma ST7796: jawna prędkość SPI');
+  assert(ino1.includes('new Arduino_ST7796(displayBus, TFT_RST, 1)'), 'Wilma ST7796: konstruktor bez wymuszonej inwersji');
+  assert(!('invertColors' in JSON.parse(read(r1.dir, 'kreator_config.json'))), 'brak pola invertColors w konfiguracji');
+  assert(!read(r1.dir, 'README.md').includes('odwrócone (panel IPS)'));
+  const c9 = { ...withPins(base({ display: 'ili9488', encoderCount: 2 })), lang: 'pl' };
+  const r9 = gen.generate(c9, tpl, out, null);
+  assert(read(r9.dir, 'Radio_Wilma_Enkoder.ino').includes('Arduino_ILI9488_18bit(displayBus, TFT_RST, 1);'));
+  assert(gen.invertPatchFor === undefined && !('invertPatches' in gen.catalog), 'mechanizm odwróconych kolorów w Kreatorze usunięty');
+}
+ok('Wilma ST7796: jawne TFT_SPI_HZ, konstruktor bez inwersji, ILI9488 bez zmian, pole odwróconych kolorów usunięte');
+// 9. sprawdzanie nowszej wersji: porównanie numerów, odporność na złe odpowiedzi, pakowanie updater.js
 (async () => {
   const upd = require('./updater');
   assert.deepStrictEqual(upd.parseVersion('v0.6.4'), [0, 6, 4]);
